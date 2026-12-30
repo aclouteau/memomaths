@@ -921,40 +921,6 @@ Savoirs.enregistrer({
    "note": "Cinq salaires : 1 500 € (4 fois) et 6 000 €. Moyenne : 2 400 € ; médiane : 1 500 € ; la médiane décrit mieux le salaire courant."
   },
   {
-   "id": "stat-circulaire",
-   "chap": "stat",
-   "type": "formule",
-   "titre": "Diagramme circulaire",
-   "question": "Dans un diagramme circulaire, l'angle d'un secteur est égal à ...",
-   "reponse": "$\\text{fréquence} \\times 360^{\\circ}$",
-   "pieges": [
-    "$\\text{fréquence} \\times 100^{\\circ}$",
-    "$\\text{effectif} \\times 360^{\\circ}$",
-    "$\\text{effectif total} \\div 360^{\\circ}$"
-   ],
-   "exemples": [
-    {
-     "donnees": "Dans une classe de 36 élèves, 5 élèves ont 11 ans",
-     "question": "Angle du secteur « 11 ans » ?",
-     "reponse": 50,
-     "unite": "°",
-     "correction": "$\\dfrac{5}{36} \\times 360 = 50$°"
-    }
-   ],
-   "note": "Autrement dit : angle $= \\dfrac{\\text{effectif}}{\\text{effectif total}} \\times 360^{\\circ}$. Le disque entier ($360^{\\circ}$) représente l'effectif total.",
-   "morceaux": [
-    "\\text{angle}",
-    "=",
-    "\\dfrac{\\text{effectif}}{\\text{effectif total}}",
-    "\\times",
-    "360^{\\circ}"
-   ],
-   "intrus": [
-    "100",
-    "\\div"
-   ]
-  },
-  {
    "id": "rel-signe-prod",
    "chap": "rel2",
    "type": "regle",
@@ -4211,18 +4177,6 @@ Savoirs.enregistrer({
     "lit4-programme",
     "lit4-reduire",
     "lit4-substituer"
-   ]
-  },
-  {
-   "id": "o-stat1",
-   "chap": "stat",
-   "enonce": "Sur 36 élèves, 5 ont 11 ans. Quel angle donner au secteur « 11 ans » dans un diagramme circulaire ?",
-   "bon": "stat-circulaire",
-   "explication": "$\\dfrac{5}{36} \\times 360^{\\circ} = 50^{\\circ}$.",
-   "autres": [
-    "frequence",
-    "moyenne",
-    "effectif"
    ]
   }
  ]

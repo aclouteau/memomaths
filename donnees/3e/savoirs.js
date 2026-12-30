@@ -65,14 +65,14 @@ Savoirs.enregistrer({
    "annee": "3e"
   },
   {
-   "id": "fgen",
-   "titre": "Généralités sur les fonctions",
+   "id": "thal",
+   "titre": "Triangles semblables et théorème de Thalès",
    "ordre": 8,
    "annee": "3e"
   },
   {
-   "id": "thal",
-   "titre": "Triangles semblables et théorème de Thalès",
+   "id": "fgen",
+   "titre": "Généralités sur les fonctions",
    "ordre": 9,
    "annee": "3e"
   },
