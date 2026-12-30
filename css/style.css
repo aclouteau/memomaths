@@ -32,26 +32,6 @@
   font-size: 18px;
 }
 
-/* Sombre doux : automatique selon l'appareil, sauf si l'élève a choisi « Clair » */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="clair"]) {
-    --fond: #171827; --surface: #222439; --surface-2: #2b2e47; --texte: #eceaf6; --texte-doux: #aba8c3; --bord: #3b3e5c;
-    --primaire: #7b70f0; --primaire-fonce: #6257d8; --juste: #56b4e9; --juste-clair: #1d3a52; --faux: #ef7d2d; --faux-clair: #4a2c1c;
-    --hesitant: #e8dc4a; --hesitant-trait: #e8dc4a; --petale-vide: #34374f; --tige: #5f8a63; --avertissement: #3d3418; --avertissement-texte: #f2d98b;
-    --accent-nombres: #e97ab0; --accent-geometrie: #67c278; --accent-fonctions: #f2a144; --accent-grandeurs: #a993f2; --accent-probabilites: #4cc4cf;
-    --ombre: 0 8px 24px rgba(0, 0, 0, .3), 0 1px 3px rgba(0, 0, 0, .3);
-    color-scheme: dark;
-  }
-}
-:root[data-theme="sombre"] {
-  --fond: #171827; --surface: #222439; --surface-2: #2b2e47; --texte: #eceaf6; --texte-doux: #aba8c3; --bord: #3b3e5c;
-  --primaire: #7b70f0; --primaire-fonce: #6257d8; --juste: #56b4e9; --juste-clair: #1d3a52; --faux: #ef7d2d; --faux-clair: #4a2c1c;
-  --hesitant: #e8dc4a; --hesitant-trait: #e8dc4a; --petale-vide: #34374f; --tige: #5f8a63; --avertissement: #3d3418; --avertissement-texte: #f2d98b;
-  --accent-nombres: #e97ab0; --accent-geometrie: #67c278; --accent-fonctions: #f2a144; --accent-grandeurs: #a993f2; --accent-probabilites: #4cc4cf;
-  --ombre: 0 8px 24px rgba(0, 0, 0, .3), 0 1px 3px rgba(0, 0, 0, .3);
-  color-scheme: dark;
-}
-
 .theme-nombres { --accent: var(--accent-nombres); }
 .theme-geometrie { --accent: var(--accent-geometrie); }
 .theme-fonctions { --accent: var(--accent-fonctions); }
@@ -598,11 +578,10 @@ h1, h2 { line-height: 1.2; }
   border: none; border-radius: 14px; background: var(--surface-2); text-align: left; font-weight: 700;
 }
 .menu-item:disabled { color: var(--texte-doux); font-weight: 600; }
-.menu-apparence { border: none; padding: 0; margin: .8rem 0 0; }
-.menu-apparence legend { font-weight: 700; margin-bottom: .4rem; padding: 0; }
 .interrupteur { display: flex; background: var(--surface-2); border-radius: 14px; padding: 4px; }
 .interrupteur button { flex: 1; min-height: 44px; border: none; border-radius: 11px; background: transparent; font-weight: 700; }
 .interrupteur button[aria-pressed="true"] { background: var(--texte); color: var(--fond); box-shadow: var(--ombre); }
+#jouer:disabled { opacity: .5; cursor: default; }
 .menu-info { font-size: .85rem; color: var(--texte-doux); margin: 1rem 0 0; }
 
 /* ---------- Animations (courtes et douces) ---------- */

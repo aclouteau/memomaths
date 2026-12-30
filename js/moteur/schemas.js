@@ -1,5 +1,5 @@
 // Schémas cotés des exercices d'entraînement (« Je m'entraîne ») : figures planes, solides, triangle rectangle,
-// configurations de Thalès. Dessins SVG (hors ligne, mode clair ou sombre), pas en vraie grandeur.
+// configurations de Thalès. Dessins SVG (hors ligne), pas en vraie grandeur.
 // Un générateur d'exercice renvoie par exemple :
 //   { enonce: "Calculer l'aire de ce triangle.", schema: Savoirs.schemas.triangle({ b: 6, h: 4, eb: "6 cm", eh: "4 cm" }), … }
 // Les nombres (b, h…) ne servent qu'aux proportions ; les étiquettes (eb, eh…) sont écrites telles quelles

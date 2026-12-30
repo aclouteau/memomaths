@@ -1,5 +1,5 @@
 // Petits schémas de géométrie dessinés en SVG (pas d'image à télécharger : ils marchent hors ligne et
-// suivent le mode clair ou sombre). Un savoir peut avoir un champ « figure » :
+// suivent la feuille de style). Un savoir peut avoir un champ « figure » :
 //   { "type": "paralleles", "marques": "alternes", "mesures": false, "moment": "question" }
 // moment « question » : sous la question (le schéma montre la configuration sans donner la réponse) ;
 // moment « apres » : avec la correction (le schéma, souvent avec les mesures, montrerait la réponse).

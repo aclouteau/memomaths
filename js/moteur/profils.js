@@ -190,6 +190,7 @@
           if (!CLE_SURE.test(n) || !r || typeof r !== "object") continue;
           const propre = {};
           for (const k of ["niveau", "jusqua", "lien", "mode", "portee", "seul"]) if (typeof r[k] === "string" && CLE_SURE.test(r[k])) propre[k] = r[k];
+          if (typeof r.coches === "string" && /^[a-z0-9,-]{0,400}$/i.test(r.coches)) propre.coches = r.coches;
           reglages[n] = propre;
         }
       }

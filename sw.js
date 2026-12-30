@@ -4,7 +4,7 @@
 // Les appareils voient alors que ce fichier a changé, téléchargent la nouvelle version
 // et l'utilisent à la prochaine ouverture.
 // Tout nouveau fichier nécessaire doit être ajouté à la liste FICHIERS.
-const VERSION = "memomaths-v66";
+const VERSION = "memomaths-v67";
 
 const POLICES_KATEX = [
   "AMS-Regular", "Caligraphic-Bold", "Caligraphic-Regular", "Fraktur-Bold", "Fraktur-Regular",
@@ -18,7 +18,11 @@ const FICHIERS = [
   "index.html",
   "manifest.webmanifest",
   "css/style.css",
-  "js/theme.js",
+  "css/site.css",
+  "polices/figtree-latin-wght-normal.woff2",
+  "polices/stix-two-text-latin-400-normal.woff2",
+  "polices/stix-two-text-latin-400-italic.woff2",
+  "polices/stix-two-text-latin-600-normal.woff2",
   "js/lib/katex/katex.min.js",
   "js/lib/katex/katex.min.css",
   "js/moteur/espace.js",

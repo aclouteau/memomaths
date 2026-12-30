@@ -7,21 +7,19 @@
   const menu = document.getElementById("menu");
 
   const NB_CARTES = 10;
-  const MIN_CARTES = 6;        // en dessous, un mode est grisé à l'accueil
-  const PART_CHAPITRE = 0.4;    // part d'une séance consacrée au chapitre en cours (s'il a assez de cartes)
-  const POIDS_REVISION = 0.3;  // chance d'être tiré d'un savoir des années précédentes, par rapport à un savoir de l'année
+  const PART_ANCIENS = 0.3;    // case « Révisions des années précédentes » : part d'une séance prise dans les années précédentes
   const ANNEES = ["6e", "5e", "4e", "3e"];
   const COMPETENCES = ["completer", "reconstituer", "appliquer", "outil", "rappel"];
   const TYPES = { formule: "Formule", propriete: "Propriété", definition: "Définition", regle: "Règle", technique: "Entraînement" };
   const BRAVO = ["Bravo !", "Exact !", "C'est ça !", "Bien vu !", "Parfait !"];
   const CLE_NIVEAU = "savoirs.niveau";
-  const CLE_APPARENCE = "savoirs.apparence";
 
   let joueur = profils.actif();
   let niveau = null;   // données du niveau chargé
   let entree = null;   // son entrée dans le catalogue (themes)
   let progression = null;
   let seance = null;
+  let casesOuvertes = false; // la liste des chapitres à cocher est-elle dépliée ?
   let lien = lireLien();
 
   // ---------- Petits outils ----------
@@ -47,17 +45,25 @@
     if (el) el.addEventListener("click", action);
   }
 
-  // Lien de l'enseignant (…/#niveau=4e&jusqua=pyth, ou …/#niveau=3e&reviser=thal pour réviser un chapitre) :
+  // Lien de l'enseignant (…/#niveau=4e&jusqua=pyth, …/#niveau=3e&reviser=thal pour réviser un chapitre,
+  // ou …/#niveau=4e&revision=commun&jusqua=transl et …/#niveau=3e&revision=brevet pour une révision générale) :
   // la partie après # reste sur l'appareil
   function lireLien() {
     const p = new URLSearchParams(location.hash.slice(1));
-    if (!p.get("niveau") && !p.get("jusqua") && !p.get("reviser")) return null;
+    if (!p.get("niveau") && !p.get("jusqua") && !p.get("reviser") && !p.get("revision")) return null;
     history.replaceState(history.state, "", location.pathname + location.search);
-    return { niveau: p.get("niveau"), jusqua: p.get("jusqua"), reviser: p.get("reviser") };
+    return { niveau: p.get("niveau"), jusqua: p.get("jusqua"), reviser: p.get("reviser"),
+      revision: p.get("revision"), chapitres: p.get("chapitres") };
   }
 
   // Après le chargement : lancer la révision demandée par le lien, sinon l'accueil
   function apresLien() {
+    if (lien && lien.revision && joueur) {
+      const options = { type: lien.revision === "brevet" ? "brevet" : "commun", jusqua: lien.jusqua, chapitres: (lien.chapitres || "").split(",").filter(Boolean) };
+      lien = null;
+      toutReviser(options);
+      return;
+    }
     if (lien && lien.reviser && joueur && chapitre(lien.reviser)) {
       const id = lien.reviser;
       lien.reviser = null;
@@ -86,7 +92,7 @@
   }
   function anterieur(chap) { return ANNEES.indexOf(chap.annee) < ANNEES.indexOf(niveau.niveau); }
   // Chapitres de l'année dans l'ordre de la progression (sans un chapitre 0 de l'année, comme « Périmètre, aire
-  // et volume » en 3e : toujours jouable, il n'est pas une étape de « Jusqu'à quel chapitre ? »)
+  // et volume » en 3e : toujours jouable, il n'est pas une étape de la progression)
   function chapitresAnnee() {
     return niveau.chapitres.filter((c) => !anterieur(c) && c.ordre > 0).sort((a, b) => a.ordre - b.ordre);
   }
@@ -95,10 +101,15 @@
     return [...new Set(niveau.chapitres.filter((c) => c.revision).map((c) => c.origine))].sort((a, b) => ANNEES.indexOf(a) - ANNEES.indexOf(b));
   }
 
-  // Chapitre atteint choisi par l'élève (sinon celui du lien, sinon le premier)
+  // Chapitre atteint : le plus avancé parmi celui du lien (ou d'un ancien réglage), les chapitres cochés et le
+  // chapitre seul. Il sert à « Mon bilan », aux rappels retardés et aux chapitres cochés au départ.
   function chapitreChoisi() {
     const r = reglages();
     let c = chapitre(r.jusqua) || chapitre(r.lien) || chapitresAnnee()[0];
+    for (const id of String(r.coches || "").split(",").concat(r.seul || [])) {
+      const x = chapitre(id);
+      if (x && !anterieur(x) && (!c || x.ordre > c.ordre)) c = x;
+    }
     if (c && !c.ordre) c = chapitresAnnee()[0];
     if (!c || prepare(c)) return c;
     // Chapitre pas encore préparé (ancien réglage, lien) : on s'arrête au dernier chapitre prêt avant lui
@@ -113,10 +124,12 @@
 
   // Les chapitres pas encore préparés (de l'année ou des révisions) ne sont jamais tirés
   // Un rappel retardé (« apres », voir catalogue.js) attend que l'élève ait atteint le chapitre de l'année correspondant
-  function debloque(chap) {
+  // limite : dernier chapitre à prendre en compte (par défaut, celui où en est l'élève)
+  function debloque(chap, limite) {
+    const ordre = (limite || chapitreChoisi()).ordre;
     if (!prepare(chap)) return false;
-    if (chap.apres) { const c = chapitre(chap.apres); return !!c && c.ordre <= chapitreChoisi().ordre; }
-    return anterieur(chap) || chap.ordre <= chapitreChoisi().ordre;
+    if (chap.apres) { const c = chapitre(chap.apres); return !!c && c.ordre <= ordre; }
+    return anterieur(chap) || chap.ordre <= ordre;
   }
   function savoirsJouables() { return niveau.savoirs.filter((s) => debloque(chapitre(s.chap))); }
 
@@ -170,6 +183,7 @@
     const aCharger = Savoirs.catalogue.filter((e) => ANNEES.indexOf(e.id) <= ANNEES.indexOf(entree.id));
     return Promise.all(aCharger.map((e) => Savoirs.charger(e.id))).then(() => {
       niveau = combiner(entree.id);
+      document.documentElement.dataset.niveau = entree.id; // couleur de la classe (css/site.css)
       ecrireLocal(CLE_NIVEAU, entree.id);
       // Le niveau est aussi retenu pour chaque prénom (frère et sœur sur la même tablette)
       if (joueur) profils.enregistrerReglages(joueur, "general", { niveau: entree.id });
@@ -177,14 +191,18 @@
     });
   }
 
-  // Le lien de l'enseignant pré-sélectionne son chapitre (sans jamais revenir en arrière sur le choix de l'élève)
+  // Le lien de l'enseignant (jusqua) coche les chapitres vus, jusqu'à celui du lien
   function appliquerLien() {
-    if (!lien || !joueur || !niveau || (lien.niveau && lien.niveau !== niveau.id)) return;
+    // Une révision générale ne change pas les réglages de l'élève
+    if (!lien || lien.revision || !joueur || !niveau || (lien.niveau && lien.niveau !== niveau.id)) return;
     const chap = chapitre(lien.jusqua);
     if (!chap) return;
-    const choisi = chapitre(reglages().jusqua);
-    changerReglages({ lien: chap.id, jusqua: !choisi || choisi.ordre < chap.ordre ? chap.id : choisi.id });
+    const r = reglages(), choisi = chapitre(r.jusqua);
+    const vus = chapitresACocher().filter((c) => c.ordre <= chap.ordre).map((c) => c.id);
+    if (coches().includes("anciens")) vus.push("anciens");
+    changerReglages({ lien: chap.id, jusqua: !choisi || choisi.ordre < chap.ordre ? chap.id : choisi.id, portee: "tout", coches: vus.join(",") });
     lien.jusqua = null;
+    casesOuvertes = false;
   }
 
   // ---------- Dessin d'une rosace en vitrail (un triangle par savoir) ----------
@@ -277,22 +295,18 @@
     seance = null;
     barreSeance.hidden = true;
     const r = reglages();
-    const choisi = chapitreChoisi();
-    // « Ce chapitre seulement » garde son propre chapitre : réviser le chapitre 2 ne fait pas oublier
-    // que l'élève est arrivé au chapitre 6 pour « Ce chapitre et les précédents »
-    const seul = r.portee === "seul", chapSeul = chapitreSeul(), affiche = seul ? chapSeul : choisi;
-    const modeChoisi = modeActuel();
+    // Deux choix : un seul chapitre (menu) ou plusieurs (cases à cocher, tous à égalité)
+    const seul = unSeul(), chapSeul = chapitreSeul();
+    const mode = modeChoisi();
     const jouables = savoirsJouables();
-    const revisees = anneesRevisees();
     const sus = jouables.filter((s) => progression.etatSavoir(COMPETENCES, s.id) === "su").length;
 
-    // Deux boutons : « J'apprends » (toujours jouable) et « Je m'entraîne » (grisé s'il a moins de 6 cartes)
-    const modes = modesVisibles().map((md) => md === modesVisibles()[0] || nbCartes(md) >= MIN_CARTES
-      ? '<button class="puce-mode" role="radio" aria-checked="' + (md === modeChoisi) + '" data-mode="' + md.id + '">' + md.titre + "</button>"
-      : '<button class="puce-mode" disabled>' + md.titre + " <small>pas encore assez de cartes</small></button>").join("");
+    // Deux boutons qu'on peut allumer ensemble (au départ, les deux) ; il en reste toujours au moins un
+    const bouton = (id, titre) => '<button class="puce-mode" data-mode="' + id + '" aria-pressed="' + (mode === id || mode === "mixte") + '">' + titre + "</button>";
+    const modes = bouton("apprendre", "Le cours") + bouton("appliquer", "Les exercices");
 
     // Aperçu des rosaces : les 12 chapitres débloqués les plus récents
-    const rosaces = niveau.chapitres.filter((c) => !c.revision).sort((a, b) => a.ordre - b.ordre).filter(debloque).slice(-12)
+    const rosaces = niveau.chapitres.filter((c) => !c.revision).sort((a, b) => a.ordre - b.ordre).filter((c) => debloque(c)).slice(-12)
       .map((c) => rosace(etatsChapitre(c), theme(c.id))).join("");
 
     afficher(
@@ -305,28 +319,20 @@
           Savoirs.catalogue.map((n) => '<button data-niveau="' + n.id + '" aria-pressed="' + (n.id === niveau.id) + '">' + m.echapper(n.titre) + "</button>").join("") +
           "</div></div>"
         : "") +
-      '<label class="champ"><span>' + (seul ? "Quel chapitre veux-tu travailler ?" : "Jusqu'à quel chapitre as-tu travaillé en classe ?") + '</span><select id="choix-chap">' +
-      // Pour un chapitre seul, on peut aussi choisir les acquis des années précédentes
-      (seul ? niveau.chapitres.filter((c) => !c.revision).sort((a, b) => a.ordre - b.ordre) : chapitresAnnee()).map((c) =>
-        '<option value="' + c.id + '"' + (c === affiche ? " selected" : "") + (prepare(c) ? "" : " disabled") + ">" +
-        (c.ordre ? c.ordre + ". " : "") + m.echapper(c.titre) + (prepare(c) ? "" : " (bientôt)") + "</option>").join("") +
-      "</select></label>" +
       '<div class="champ"><span id="titre-portee">Sur quoi veux-tu travailler ?</span><div class="interrupteur choix-portee" role="group" aria-labelledby="titre-portee">' +
-      '<button data-portee="tous" aria-pressed="' + !seul + '">Ce chapitre et les précédents</button>' +
-      '<button data-portee="seul" aria-pressed="' + seul + '">Ce chapitre seulement</button></div></div>' +
-      // Dire clairement sur quoi portent les questions
-      '<p class="aide">' + (seul
-        ? "Les questions portent seulement sur ce chapitre (" + pluriel(niveau.savoirs.filter((s) => s.chap === chapSeul.id).length, "savoir") + ")."
-        : "Les questions mélangent " + (choisi.ordre > 1 ? "les chapitres 1 à " + choisi.ordre : "le chapitre 1") +
-          niveau.chapitres.filter((c) => !c.ordre && !anterieur(c)).map((c) => ", « " + m.echapper(c.titre) + " »").join("") +
-          (revisees.length ? " et des révisions de " + revisees.join(" et ")
-            : niveau.chapitres.some((c) => c.ordre === 0) ? " et les acquis des années précédentes" : "") +
-          " (" + pluriel(jouables.length, "savoir") + ").") + "</p>" +
+      '<button data-portee="seul" aria-pressed="' + seul + '">Un seul chapitre</button>' +
+      '<button data-portee="tout" aria-pressed="' + !seul + '">Plusieurs chapitres</button></div></div>' +
+      // Pour un chapitre seul, on peut aussi choisir les acquis des années précédentes
+      (seul ? '<label class="champ"><span>Quel chapitre veux-tu travailler ?</span><select id="choix-chap">' +
+        niveau.chapitres.filter((c) => !c.revision).sort((a, b) => a.ordre - b.ordre).map((c) =>
+          '<option value="' + c.id + '"' + (c === chapSeul ? " selected" : "") + (prepare(c) ? "" : " disabled") + ">" +
+          (c.ordre ? c.ordre + ". " : "") + m.typo(c.titre) + (prepare(c) ? "" : " (bientôt)") + "</option>").join("") +
+        "</select></label>" : casesChapitres()) +
+      '<p class="aide" id="aide-cases" hidden>Coche au moins un chapitre pour jouer.</p>' +
       '<p id="avertissement" class="avertissement" hidden><span aria-hidden="true">!</span> Ce chapitre n\'a peut-être pas encore été vu en classe.</p>' +
       "</div>" +
-      '<h2 id="titre-modes" class="titre-modes">Que souhaites-tu faire ?</h2>' +
-      '<div class="modes" role="radiogroup" aria-labelledby="titre-modes">' + modes + "</div>" +
-      '<p id="description-mode" class="description-mode" aria-live="polite">' + m.echapper(modeChoisi.description) + "</p>" +
+      '<h2 id="titre-modes" class="titre-modes">Que veux-tu réviser ?</h2>' +
+      '<div class="modes" role="group" aria-labelledby="titre-modes">' + modes + "</div>" +
       '<button id="jouer" class="bouton-principal grand">Jouer</button>' +
       '<button id="voir-bilan" class="apercu-jardin">' +
       '<span class="mini-jardin" aria-hidden="true">' + rosaces + "</span>" +
@@ -350,40 +356,128 @@
     }));
     // Sur téléphone et tablette, la liste des chapitres resterait ouverte (roue de l'iPhone) : on la referme, et on ne
     // redonne le focus au menu qu'avec une souris ou un clavier (sinon la liste se rouvrirait)
-    ecran.querySelector("#choix-chap").addEventListener("change", (e) => {
+    if (seul) ecran.querySelector("#choix-chap").addEventListener("change", (e) => {
       e.target.blur();
-      changerReglages(seul ? { seul: e.target.value } : { jusqua: e.target.value });
+      changerReglages({ seul: e.target.value });
       accueil();
       if (window.matchMedia("(pointer: fine)").matches) ecran.querySelector("#choix-chap").focus();
     });
+    else activerCases();
     ecran.querySelectorAll("[data-portee]").forEach((b) => b.addEventListener("click", () => {
       if ((b.dataset.portee === "seul") === seul) return;
       changerReglages({ portee: b.dataset.portee });
+      casesOuvertes = b.dataset.portee === "tout";
       accueil();
       const meme = ecran.querySelector('[data-portee="' + b.dataset.portee + '"]');
       if (meme) meme.focus();
     }));
-    ecran.querySelectorAll(".puce-mode[data-mode]").forEach((b) => b.addEventListener("click", () => {
-      changerReglages({ mode: b.dataset.mode });
-      ecran.querySelectorAll(".puce-mode[data-mode]").forEach((x) => x.setAttribute("aria-checked", x === b));
-      const choisi = Savoirs.modes.find((md) => md.id === b.dataset.mode);
-      ecran.querySelector("#description-mode").textContent = choisi.description;
+    ecran.querySelectorAll(".puce-mode").forEach((b) => b.addEventListener("click", () => {
+      const autre = b.dataset.mode === "apprendre" ? "appliquer" : "apprendre";
+      // Les deux allumés : on éteint celui touché. Un seul allumé : on allume l'autre, ou on change si c'est le même
+      changerReglages({ mode: modeChoisi() === "mixte" || modeChoisi() === b.dataset.mode ? autre : "mixte" });
+      ecran.querySelectorAll(".puce-mode").forEach((x) => x.setAttribute("aria-pressed", modeChoisi() === "mixte" || modeChoisi() === x.dataset.mode));
     }));
-    surClic("#jouer", () => (seul ? reviser(chapSeul.id) : jouer()));
+    surClic("#jouer", jouerChoix);
     surClic("#voir-bilan", bilan);
     surClic("#installer", installer);
   }
 
-  // « Ce chapitre seulement » : le chapitre choisi pour cela, sinon celui où en est l'élève
+  // Première visite : « Un seul chapitre », le plus simple. Ensuite, le dernier choix de l'élève est retenu ;
+  // un ancien élève qui avait choisi un chapitre atteint garde plusieurs chapitres.
+  function unSeul() {
+    const r = reglages();
+    return r.portee ? r.portee === "seul" : !r.jusqua;
+  }
+
+  // Bouton « Jouer » : selon le choix fait à l'accueil
+  function jouerChoix() { casesOuvertes = false; if (unSeul()) reviser(chapitreSeul().id); else reviserCoches(); }
+
+  // « Un seul chapitre » : le chapitre choisi pour cela, sinon celui où en est l'élève
   function chapitreSeul() {
     const c = chapitre(reglages().seul);
     return c && !c.revision && prepare(c) ? c : chapitreChoisi();
   }
 
-  // Chapitre peut-être pas encore vu : au-delà du lien de l'enseignant, ou (chapitre seul) au-delà d'où en est l'élève
+  // ---------- « Plusieurs chapitres » : les cases à cocher ----------
+  // Au départ, les chapitres déjà vus sont cochés ; ensuite, le choix de l'élève est retenu.
+  // « anciens » : la case « Révisions des années précédentes », décochée au départ
+
+  function chapitresACocher() {
+    return niveau.chapitres.filter((c) => !anterieur(c) && prepare(c)).sort((a, b) => a.ordre - b.ordre);
+  }
+  function coches() {
+    const r = reglages().coches;
+    const possibles = chapitresACocher().map((c) => c.id).concat("anciens");
+    if (typeof r === "string") return r.split(",").filter((id) => possibles.includes(id));
+    return possibles.filter((id) => id !== "anciens" && debloque(chapitre(id)));
+  }
+
+  // Résumé des chapitres cochés : « Chapitres 1 à 4, 7 · 2 autres »
+  function resumeCoches(choix) {
+    const chaps = choix.filter((id) => id !== "anciens").map(chapitre);
+    const nums = chaps.filter((c) => c.ordre).map((c) => c.ordre).sort((a, b) => a - b), morceaux = [];
+    for (let i = 0; i < nums.length; i++) {
+      let j = i;
+      while (nums[j + 1] === nums[j] + 1) j++;
+      if (j - i >= 2) { morceaux.push(nums[i] + " à " + nums[j]); i = j; } else morceaux.push(String(nums[i]));
+    }
+    const textes = morceaux.length ? [(nums.length > 1 ? "Chapitres " : "Chapitre ") + morceaux.join(", ")] : [];
+    const autres = chaps.filter((c) => !c.ordre);
+    if (autres.length === 1 || !nums.length) autres.forEach((c) => textes.push(c.titre));
+    else if (autres.length) textes.push(autres.length + " autres");
+    if (choix.includes("anciens")) textes.push("Années précédentes");
+    return textes.join(" · ") || "Touche ici pour cocher";
+  }
+
+  function casesChapitres() {
+    const choix = coches();
+    const ligne = (id, num, texte) => '<label class="case"><input type="checkbox" value="' + id + '"' + (choix.includes(id) ? " checked" : "") + '><span class="case-num" aria-hidden="true">' + num + '</span><span class="case-titre">' + texte + '</span><span class="case-coche" aria-hidden="true"></span></label>';
+    return '<details class="cases"' + (casesOuvertes || !choix.length ? " open" : "") + '><summary><b class="cases-nb"></b><span class="cases-resume"><strong></strong><span></span></span><span class="cases-modifier"></span></summary>' +
+      '<fieldset><legend class="sr">Coche les chapitres à réviser</legend>' +
+      // En haut : en bas d'une longue liste, personne ne la verrait
+      '<div class="cases-anciens">' + ligne("anciens", "+", "Révisions des années précédentes") + "</div>" +
+      '<button type="button" class="tout-cocher"></button>' +
+      '<div class="cases-liste">' + chapitresACocher().map((c) => ligne(c.id, c.ordre || "•", m.typo(c.titre))).join("") + "</div>" +
+      "</fieldset></details>";
+  }
+
+  function activerCases() {
+    const cases = [...ecran.querySelectorAll(".cases input")], bloc = ecran.querySelector(".cases"), tout = ecran.querySelector(".tout-cocher");
+    const annee = cases.filter((x) => x.value !== "anciens");
+    const montrer = () => {
+      const choix = coches(), n = choix.filter((id) => id !== "anciens").length;
+      ecran.querySelector(".cases-nb").textContent = n;
+      ecran.querySelector(".cases-resume strong").textContent = n > 1 ? "chapitres cochés" : "chapitre coché";
+      ecran.querySelector(".cases-resume span").textContent = resumeCoches(choix);
+      ecran.querySelector(".cases-modifier").textContent = bloc.open ? "Fermer" : "Modifier";
+      tout.textContent = annee.every((x) => x.checked) ? "Tout décocher" : "Tout cocher";
+      ecran.querySelector("#aide-cases").hidden = choix.length > 0;
+      ecran.querySelector("#jouer").disabled = !choix.length;
+      majAvertissement();
+    };
+    const maj = () => { changerReglages({ coches: cases.filter((x) => x.checked).map((x) => x.value).join(",") }); montrer(); };
+    cases.forEach((x) => x.addEventListener("change", maj));
+    tout.addEventListener("click", () => {
+      const cocher = !annee.every((x) => x.checked);
+      annee.forEach((x) => { x.checked = cocher; });
+      maj();
+    });
+    bloc.addEventListener("toggle", () => { if (!bloc.isConnected) return; casesOuvertes = bloc.open; montrer(); });
+    montrer();
+  }
+
+  function reviserCoches() {
+    const choix = coches();
+    if (!choix.length) { accueil(); return; }
+    toutReviser({ type: choix.includes("anciens") ? "brevet" : "commun", chapitres: choix.filter((id) => id !== "anciens"), seulementAnciens: choix.join() === "anciens" });
+  }
+
+  // Chapitre peut-être pas encore vu : au-delà du lien de l'enseignant
   function majAvertissement() {
-    const lienChap = chapitre(reglages().lien), seul = reglages().portee === "seul", c = seul ? chapitreSeul() : chapitreChoisi();
-    ecran.querySelector("#avertissement").hidden = !((lienChap && c.ordre > lienChap.ordre) || (seul && c.ordre > chapitreChoisi().ordre));
+    const lienChap = chapitre(reglages().lien), zone = ecran.querySelector("#avertissement");
+    const seul = unSeul(), choix = seul ? [chapitreSeul().id] : coches().filter((id) => id !== "anciens");
+    zone.hidden = !(lienChap && choix.some((id) => chapitre(id).ordre > lienChap.ordre));
+    zone.lastChild.textContent = (seul ? " Ce chapitre" : " Un chapitre coché") + " n'a peut-être pas encore été vu en classe.";
   }
 
   // Encouragement discret : jamais de reproche quand la série s'arrête
@@ -397,90 +491,88 @@
 
   // ---------- Séance ----------
 
-  function cartesDuMode(mode) {
-    return mode.cartes(savoirsJouables(), niveau, (idChap) => { const c = chapitre(idChap); return !!c && debloque(c); });
-  }
-  function nbCartes(mode) { return cartesDuMode(mode).length; }
-
-  // Les modes proposés à l'accueil (les autres sont des formes de carte utilisées par « J'apprends »)
-  function modesVisibles() { return Savoirs.modes.filter((md) => !md.interne); }
-
-  // Le mode choisi, sauf s'il a trop peu de cartes dans les chapitres choisis : alors « J'apprends ».
-  // Un ancien choix (« Je complète », « Je reconstitue », « Quel outil ? ») devient « J'apprends ».
-  function modeActuel() {
-    const choisi = modesVisibles().find((md) => md.id === reglages().mode);
-    return choisi && nbCartes(choisi) >= MIN_CARTES ? choisi : modesVisibles()[0];
+  // Ce que l'élève révise : "apprendre" (le cours), "appliquer" (les exercices) ou "mixte" (les deux, au départ)
+  function modeChoisi() {
+    const choix = reglages().mode;
+    return choix === "apprendre" || choix === "appliquer" ? choix : "mixte";
   }
 
-  // Un seul chapitre (avant un contrôle) : selon le mode choisi, ses exercices ou ses savoirs.
-  // Les cartes sont tirées par répétition espacée, en évitant de demander deux fois le même savoir.
+  // Un seul chapitre : la même séance, avec ce chapitre seulement
   function reviser(idChap) {
-    const chap = chapitre(idChap);
-    if (!chap) { accueil(); return; }
-    const duChapitre = niveau.savoirs.filter((s) => s.chap === idChap);
-    const reserve = savoirsJouables().concat(duChapitre.filter((s) => !debloque(chap)));
-    const ouvert = (id) => id === idChap || (chapitre(id) && debloque(chapitre(id)));
+    const c = chapitre(idChap);
+    if (!c) { accueil(); return; }
+    toutReviser({ type: "commun", chapitres: [c.id], chapitre: c.id });
+  }
 
-    // « Je m'entraîne » choisi et chapitre avec des techniques : seulement ses techniques, à des valeurs
-    // toujours nouvelles (une technique peut revenir dans la séance), les moins sues d'abord
-    const entrainement = Savoirs.modes.find((md) => md.id === "appliquer");
-    if (reglages().mode === "appliquer") {
-      const techniques = entrainement.cartes(reserve, niveau, ouvert).filter((c) => c.chap === idChap && c.type === "technique");
-      if (techniques.length) {
-        const ordre = () => techniques.map((c) => ({ c: c, cle: Math.pow(Math.random(), 1 / progression.poids("appliquer", c.id)) }))
-          .sort((a, b) => b.cle - a.cle).map((x) => x.c);
-        let cartes = [];
-        while (cartes.length < NB_CARTES) cartes = cartes.concat(ordre());
-        cartes = cartes.slice(0, NB_CARTES).map((c) => Object.assign({}, c)); // une copie par carte (chacune a sa réponse)
-        seance = { cartes: cartes, modes: cartes.map(() => entrainement), i: 0, resultats: [], chapitre: idChap };
-        afficherCarte();
-        return;
+  // ---------- Révision de plusieurs chapitres (« Plusieurs chapitres », liens de contrôle commun et de brevet) ----------
+  // Tous les chapitres ont la même chance, sans priorité au dernier : une carte par chapitre, puis un nouveau tour
+  // s'il en manque. Dans un chapitre, la répétition espacée choisit la carte (ratée ou jamais vue d'abord).
+
+  // Une carte par chapitre, puis d'autres tours jusqu'à nb cartes. Les chapitres les moins présents dans « deja »
+  // passent d'abord, dans un ordre au hasard. Un exercice d'entraînement peut revenir, avec d'autres valeurs,
+  // quand il n'y a plus d'autre carte (rejouer).
+  function tirerParChapitre(mode, cartes, nb, deja, rejouer) {
+    const competence = mode.competenceDe ? (s) => mode.competenceDe(s, progression) : mode.competence;
+    const presence = (id) => deja.filter((t) => t.carte.chap === id).length;
+    const piles = () => Savoirs.melanger([...new Set(cartes.map((c) => c.chap))]).sort((a, b) => presence(a) - presence(b))
+      .map((id) => { const siennes = cartes.filter((c) => c.chap === id); return progression.choisir(competence, siennes, siennes.length); });
+    const tirees = [];
+    let reste = piles();
+    while (tirees.length < nb) {
+      if (!reste.some((p) => p.length)) {
+        cartes = cartes.filter((c) => c.type === "technique");
+        if (!rejouer || !cartes.length) break;
+        reste = piles();
       }
+      for (const p of reste) if (p.length && tirees.length < nb) tirees.push({ carte: Object.assign({}, p.shift()), mode: mode });
     }
+    return tirees;
+  }
 
-    // « J'apprends » : les savoirs du chapitre (chacun sous la forme qui lui convient), puis, s'il en reste
-    // moins de 10, des exercices d'entraînement du même chapitre pour compléter la séance
-    const apprendre = Savoirs.modes.find((md) => md.id === "apprendre");
-    const cle = (mode, carte) => Math.pow(Math.random(), 1 / progression.poids(mode.competenceDe ? mode.competenceDe(carte, progression) : mode.competence, carte.id));
-    const tri = (mode, cartes) => cartes.map((c) => ({ carte: c, mode: mode, cle: cle(mode, c) })).sort((a, b) => b.cle - a.cle);
-    const choisis = tri(apprendre, apprendre.cartes(reserve, niveau, ouvert).filter((c) => c.chap === idChap)).slice(0, NB_CARTES);
-    const exercices = tri(entrainement, entrainement.cartes(reserve, niveau, ouvert).filter((c) => c.chap === idChap));
-    for (let k = 0; exercices.length && choisis.length < NB_CARTES; k++) {
-      const t = exercices[k % exercices.length];
-      if (k >= exercices.length && t.carte.type !== "technique") break; // un exemple fixe ne revient pas
-      choisis.push({ carte: Object.assign({}, t.carte), mode: t.mode });
+  // options : type ("commun" : l'année seulement ; "brevet" : avec les années précédentes),
+  // jusqua (dernier chapitre, sinon toute l'année pour le brevet et le chapitre de l'élève pour un contrôle commun),
+  // chapitres (liste précise, à la place de jusqua), seulementAnciens (aucun chapitre de l'année),
+  // chapitre (révision d'un seul chapitre : son nom reste affiché)
+  function toutReviser(options) {
+    const liste = (options.chapitres || []).map(chapitre).filter((c) => c && (options.chapitre || prepare(c)));
+    const pretes = chapitresAnnee().filter(prepare);
+    const demande = chapitre(options.jusqua);
+    const limite = liste.length ? liste.reduce((a, b) => (b.ordre > a.ordre ? b : a))
+      : demande && demande.ordre ? pretes.filter((c) => c.ordre <= demande.ordre).pop() || pretes[0]
+      : options.type === "brevet" ? pretes[pretes.length - 1] : chapitreChoisi();
+    const deLAnnee = (c) => !options.seulementAnciens && (liste.length ? liste.includes(c) : !anterieur(c) && debloque(c, limite));
+    const ancien = (c) => options.type === "brevet" && anterieur(c) && !liste.includes(c) && debloque(c, limite);
+    const ouvert = (id) => { const c = chapitre(id); return !!c && (deLAnnee(c) || ancien(c)); };
+    const savoirs = niveau.savoirs.filter((s) => ouvert(s.chap));
+    const cours = Savoirs.modes.find((md) => md.id === "apprendre"), exercices = Savoirs.modes.find((md) => md.id === "appliquer");
+    const cartesDe = (mode) => mode.cartes(savoirs, niveau, ouvert).filter((c) => ouvert(c.chap));
+    const deLan = (c) => deLAnnee(chapitre(c.chap));
+    const tirees = [];
+    const ajouter = (mode, cartes, nb, rejouer) => { if (nb > 0) tirees.push(...tirerParChapitre(mode, cartes, nb, tirees, rejouer)); };
+    // Le cours, les exercices, ou la moitié de chaque ; les années précédentes en ont 3 sur 10 en tout
+    const choix = modeChoisi(), moitie = NB_CARTES / 2, vieux = Math.round(NB_CARTES * PART_ANCIENS);
+    const parts = choix === "mixte" ? [[cours, moitie, Math.ceil(vieux / 2)], [exercices, moitie, Math.floor(vieux / 2)]]
+      : [[choix === "appliquer" ? exercices : cours, NB_CARTES, vieux]];
+    for (const [mode, nb, nbVieux] of parts) {
+      const cartes = cartesDe(mode), annee = cartes.filter(deLan), anciens = cartes.filter((c) => !deLan(c)), avant = tirees.length;
+      ajouter(mode, anciens, annee.length ? nbVieux : nb, !annee.length);
+      ajouter(mode, annee, nb - (tirees.length - avant), true);
     }
-    if (!choisis.length) { accueil(); return; }
-    seance = { cartes: choisis.map((t) => t.carte), modes: choisis.map((t) => t.mode), i: 0, resultats: [], chapitre: idChap };
+    // Pas assez de cartes (petit chapitre) : on complète avec l'autre sorte
+    for (const mode of [exercices, cours]) {
+      const pris = new Set(tirees.filter((t) => t.mode === mode).map((t) => t.carte.id));
+      const libres = cartesDe(mode).filter((c) => !pris.has(c.id) || c.type === "technique");
+      ajouter(mode, libres, NB_CARTES - tirees.length, true);
+    }
+    if (!tirees.length) { accueil(); return; }
+    const melange = Savoirs.melanger(tirees);
+    seance = { cartes: melange.map((t) => t.carte), modes: melange.map((t) => t.mode), i: 0, resultats: [], revision: options, chapitre: options.chapitre };
     afficherCarte();
   }
 
-  // cartes (et modes) : pour refaire une liste précise (cartes ratées), sinon tirage par répétition espacée
-  function jouer(cartes, modes) {
-    const mode = modeActuel();
-    const rattrapage = !!cartes;
-    if (!cartes) {
-      const possibles = cartesDuMode(mode);
-      const recent = chapitreChoisi().ordre;
-      // Petit bonus pour le chapitre choisi et celui d'avant ; les révisions des années précédentes
-      // comptent moins, pour que l'année en cours reste la plus présente
-      // « J'apprends » : la répétition espacée suit la forme de carte de chaque savoir
-      const competence = mode.competenceDe ? (s) => mode.competenceDe(s, progression) : mode.competence;
-      const poids = (s) => {
-        const c = chapitre(s.chap);
-        // Les techniques (exercices générés) comptent double par rapport aux exemples fixes des savoirs
-        const technique = s.type === "technique" ? 2 : 1;
-        if (c.revision) return POIDS_REVISION * technique;
-        return (!anterieur(c) && c.ordre >= recent - 1 ? 1.5 : 1) * technique;
-      };
-      // D'abord les cartes du chapitre en cours, puis les autres chapitres ; on mélange le tout
-      const enCours = possibles.filter((s) => s.chap === chapitreChoisi().id), autres = possibles.filter((s) => s.chap !== chapitreChoisi().id);
-      const nbEnCours = Math.max(Math.round(NB_CARTES * PART_CHAPITRE), NB_CARTES - autres.length);
-      const duChapitre = progression.choisir(competence, enCours, Math.min(nbEnCours, enCours.length), poids);
-      cartes = Savoirs.melanger(duChapitre.concat(progression.choisir(competence, autres, NB_CARTES - duChapitre.length, poids)));
-    }
-    if (!cartes.length) { accueil(); return; }
-    seance = { mode: mode, cartes: cartes, modes: modes || null, i: 0, resultats: [], rattrapage: rattrapage };
+  // Refaire les cartes ratées, chacune dans son mode ; « Nouvelle séance » reprend ensuite la même révision
+  function refaire(cartes, modes, avant) {
+    seance = { mode: avant.mode, cartes: cartes, modes: modes, i: 0, resultats: [], rattrapage: true, chapitre: avant.chapitre, revision: avant.revision };
     afficherCarte();
   }
 
@@ -509,7 +601,7 @@
     majBarreSeance();
     afficher(
       '<article class="carte theme-' + (cache ? "neutre" : theme(chap.id)) + '" data-savoir="' + savoir.id + '">' +
-      '<div class="carte-tete"><span class="puce-chap">' + m.echapper(cache ? mode.etiquetteMasquee || "Problème" : chap.titre + (chap.revision ? " (" + chap.origine + ")" : "")) + "</span>" +
+      '<div class="carte-tete"><span class="puce-chap">' + m.typo(cache ? mode.etiquetteMasquee || "Problème" : chap.titre + (chap.revision ? " (" + chap.origine + ")" : "")) + "</span>" +
       '<span class="type">' + (cache ? "" : TYPES[savoir.type] || "") + "</span></div>" +
       '<div class="carte-corps"></div>' +
       '<div class="carte-pied" hidden></div>' +
@@ -551,11 +643,12 @@
     const ratees = seance.cartes.filter((c, i) => !seance.resultats[i]);
     // Séance « Je m'entraîne » : on parle d'exercices réussis ; sinon de savoirs retenus
     const exercices = seance.cartes.every((c, i) => modeCarte(i).id === "appliquer");
-    const reussis = exercices ? pluriel(justes.length, "exercice réussi", "exercices réussis") : pluriel(justes.length, "savoir retenu", "savoirs retenus");
+    const melange = !exercices && seance.cartes.some((c, i) => modeCarte(i).id === "appliquer");
+    const reussis = melange ? pluriel(justes.length, "bonne réponse", "bonnes réponses") : exercices ? pluriel(justes.length, "exercice réussi", "exercices réussis") : pluriel(justes.length, "savoir retenu", "savoirs retenus");
     let message;
     if (!ratees.length && seance.rattrapage) message = (justes.length > 1 ? "Les " + justes.length + " cartes ratées sont rattrapées. Elles reviendront" : "La carte ratée est rattrapée. Elle reviendra") + " bientôt pour vérifier.";
     else if (!ratees.length) message = reussis + " aujourd'hui. Superbe séance !";
-    else if (!justes.length) message = (exercices ? "Ces exercices" : "Ces savoirs") + " reviendront demain : c'est en se trompant qu'on apprend.";
+    else if (!justes.length) message = (melange ? "Ces cartes" : exercices ? "Ces exercices" : "Ces savoirs") + " reviendront demain : c'est en se trompant qu'on apprend.";
     // Séance difficile : on met en avant ce qui est réussi, sans compter ce qui est raté
     else if (justes.length < ratees.length) message = reussis + " aujourd'hui. Les autres reviendront bientôt : c'est en se trompant qu'on apprend.";
     else message = reussis + " aujourd'hui, " + ratees.length + " à revoir demain.";
@@ -584,14 +677,25 @@
     // Refaire les ratées, chacune dans son mode (une révision de chapitre mélange les modes)
     const indicesRates = Savoirs.melanger(seance.cartes.map((c, i) => i).filter((i) => !seance.resultats[i]));
     const modesRates = seance.modes ? indicesRates.map((i) => seance.modes[i]) : null;
-    const chapitreRevise = seance.chapitre;
-    surClic("#refaire", () => jouer(indicesRates.map((i) => seance.cartes[i]), modesRates));
-    surClic("#encore", () => (chapitreRevise ? reviser(chapitreRevise) : jouer()));
+    const revision = seance.revision;
+    const avant = seance;
+    surClic("#refaire", () => refaire(indicesRates.map((i) => avant.cartes[i]), modesRates, avant));
+    surClic("#encore", () => (revision ? toutReviser(revision) : jouerChoix()));
     surClic("#vers-bilan", bilan);
     surClic("#vers-accueil", accueil);
   }
 
   // ---------- Mon bilan : une rosace par chapitre ----------
+
+  // Les 3 chapitres les plus fragiles : la plus grande part de réponses à revoir (une hésitation compte pour moitié),
+  // cours et exercices ensemble. Seulement ceux où quelque chose est à revoir.
+  function chapitresFragiles() {
+    return niveau.chapitres.map((c) => {
+      const etats = etatsChapitre(c).concat(niveau.techniques.filter((t) => t.chap === c.id).map((t) => progression.etat("appliquer", t.cle))).filter((e) => e !== "nouveau");
+      const rates = etats.filter((e) => e === "a-revoir").length, hesitants = etats.filter((e) => e === "hesitant").length;
+      return { c: c, rates: rates, force: etats.length ? (rates + hesitants / 2) / (etats.length + 1) : 0 }; // + 1 : une seule erreur isolée compte moins
+    }).filter((x) => x.rates).sort((a, b) => b.force - a.force || b.rates - a.rates).slice(0, 3);
+  }
 
   function bilan() {
     seance = null;
@@ -601,10 +705,15 @@
     const groupes = [{ titre: "", origine: niveau.id }].concat(anneesRevisees().reverse().map((a) => ({ titre: "Révisions de " + a, origine: a })));
     const tous = savoirsJouables().map((s) => progression.etatSavoir(COMPETENCES, s.id));
     const nbSus = tous.filter((e) => e === "su").length;
+    const fragiles = chapitresFragiles();
 
     afficher(
       '<section class="bilan">' +
       "<h1>Mon bilan</h1>" +
+      (fragiles.length ? '<div class="priorites"><h2>À revoir en priorité</h2>' +
+        fragiles.map((x) => '<button class="priorite" data-reviser="' + x.c.id + '"><b>' + x.rates + '</b><span><strong>' + m.typo(x.c.titre + (x.c.revision ? " (" + x.c.origine + ")" : "")) + "</strong>" +
+          (x.rates > 1 ? "cartes à revoir" : "carte à revoir") + '</span><span class="priorite-lien">Réviser</span></button>').join("") +
+        (fragiles.length > 1 ? '<button id="reviser-fragiles" class="bouton-principal">Réviser ces ' + fragiles.length + " chapitres</button>" : "") + "</div>" : "") +
       '<p class="sous-titre">' + (nbSus ? "Chaque savoir su colore un vitrail de tes rosaces : " + pluriel(nbSus, "savoir su", "savoirs sus") + " pour l'instant."
         : "Chaque savoir su colorera un vitrail de tes rosaces.") + "</p>" +
       '<ul class="legende">' + Object.keys(ETATS).map((e) => '<li><span class="echantillon e-' + e + '" aria-hidden="true"></span>' + ETATS[e] + "</li>").join("") + "</ul>" +
@@ -617,7 +726,7 @@
         const sus = etats.filter((e) => e === "su").length;
         return '<details class="parcelle theme-' + theme(c.id) + (ouvert ? "" : " verrouillee") + '">' +
           "<summary>" + rosace(etats, theme(c.id), !ouvert) +
-          '<span class="parcelle-titre">' + m.echapper(c.titre) + "</span>" +
+          '<span class="parcelle-titre">' + m.typo(c.titre) + "</span>" +
           '<span class="parcelle-compte">' + (ouvert ? sus + " / " + savoirs.length + " sus" : "Pas encore choisi") + "</span></summary>" +
           '<ul class="liste-savoirs">' + savoirs.map((s, i) =>
             '<li><span class="echantillon e-' + etats[i] + '" aria-hidden="true"></span><span class="sr">' + ETATS[etats[i]] + " : </span>" + m.texte(s.titre) + "</li>").join("") + "</ul>" +
@@ -628,7 +737,8 @@
       '<button id="vers-accueil" class="bouton-lien">Accueil</button></div>' +
       "</section>", "ecran-bilan");
 
-    surClic("#jouer-bilan", () => jouer());
+    surClic("#jouer-bilan", jouerChoix);
+    surClic("#reviser-fragiles", () => toutReviser({ type: "commun", chapitres: fragiles.map((x) => x.c.id) }));
     ecran.querySelectorAll("[data-reviser]").forEach((b) => b.addEventListener("click", () => reviser(b.dataset.reviser)));
     surClic("#vers-accueil", accueil);
   }
@@ -820,13 +930,7 @@
 
   // ---------- Menu ----------
 
-  function appliquerApparence(valeur) {
-    if (valeur === "clair" || valeur === "sombre") document.documentElement.dataset.theme = valeur;
-    else delete document.documentElement.dataset.theme;
-  }
-
   function ouvrirMenu() {
-    const apparence = lireLocal(CLE_APPARENCE) || "auto";
     menu.innerHTML =
       '<div class="menu-tete"><h2>Menu</h2><button class="bouton-icone" data-action="fermer" aria-label="Fermer">✕</button></div>' +
       (joueur ? '<p class="menu-joueur">Profil : <strong>' + m.echapper(joueur) + "</strong></p>" : "") +
@@ -835,10 +939,6 @@
       '<button class="menu-item" data-action="sauvegarde">Changer d\'appareil <small>sauvegarde</small></button>' +
       (dejaInstallee() ? "" : '<button class="menu-item" data-action="installer">Installer sur cet appareil</button>') +
       '<button class="menu-item" data-action="a-propos">À propos et confidentialité</button>' +
-      '<fieldset class="menu-apparence"><legend>Apparence</legend><div class="interrupteur">' +
-      [["auto", "Auto"], ["clair", "Clair"], ["sombre", "Sombre"]].map(([v, t]) =>
-        '<button data-apparence="' + v + '" aria-pressed="' + (v === apparence) + '">' + t + "</button>").join("") +
-      "</div></fieldset>" +
       '<p class="menu-info">MémoMaths fonctionne sans compte : ta progression reste sur cet appareil.</p>';
     menu.showModal();
   }
@@ -847,12 +947,6 @@
     if (e.target === menu) { menu.close(); return; } // clic à côté de la fenêtre
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.apparence) {
-      ecrireLocal(CLE_APPARENCE, b.dataset.apparence);
-      appliquerApparence(b.dataset.apparence);
-      menu.querySelectorAll("[data-apparence]").forEach((x) => x.setAttribute("aria-pressed", x === b));
-      return;
-    }
     const action = b.dataset.action;
     if (!action) return;
     menu.close();

@@ -23,8 +23,8 @@ propose « Ajouter à l'écran d'accueil » : MémoMaths s'ouvre alors comme une
 
 ## Révisions des années précédentes
 
-En 3e, MémoMaths propose aussi les savoirs de 4e et de 5e (en 4e, ceux de 5e), toujours débloqués,
-mais tirés moins souvent que ceux de l'année (réglage `POIDS_REVISION` dans `js/app.js`).
+En 3e, MémoMaths propose aussi les savoirs de 4e et de 5e (en 4e, ceux de 5e), quand
+la case « Révisions des années précédentes » est cochée : 3 cartes sur 10 (réglage `PART_ANCIENS` dans `js/app.js`).
 Un savoir présent dans plusieurs années (même `id`) n'apparaît qu'une fois et garde une seule progression.
 Dans « Je m'entraîne », les exercices ont des valeurs tirées au hasard à chaque fois. Les chapitres qui ont un
 référentiel validé par l'enseignant ont leurs propres techniques, en trois niveaux qui s'adaptent à l'élève
@@ -33,8 +33,9 @@ les autres chapitres utilisent les exemples chiffrés des savoirs (`js/modes/cal
 
 ## Choisir son niveau et son chapitre
 
-À l'accueil, l'élève choisit son niveau (5e, 4e ou 3e), puis « Jusqu'à quel chapitre ? ». Les acquis des années précédentes sont toujours inclus.
-L'enseignant peut donner un lien qui présélectionne un chapitre, par exemple :
+À l'accueil, l'élève choisit son niveau (5e, 4e ou 3e), puis « Un seul chapitre » (menu)
+ou « Plusieurs chapitres » (cases à cocher, chapitres tous à égalité, et une case pour les années précédentes).
+L'enseignant peut donner un lien qui coche tous les chapitres jusqu'à un chapitre, par exemple :
 
 ```
 https://<adresse du site>/#niveau=4e&jusqua=pyth
@@ -42,16 +43,24 @@ https://<adresse du site>/#niveau=4e&jusqua=pyth
 
 Les identifiants des chapitres sont dans `donnees/<niveau>/savoirs.js` (champ `id` de chaque chapitre).
 
-Avant un contrôle, le lien sous le bouton Jouer (ou « Réviser ce chapitre » dans « Mon bilan ») propose
-10 cartes sur un seul chapitre, selon le mode choisi : « Apprendre un seul chapitre » (ses savoirs)
-ou « M'entraîner sur un seul chapitre » (ses exercices). Lien direct : `…/#niveau=3e&reviser=thal`.
+Avant un contrôle, « Un seul chapitre » (ou « Réviser ce chapitre » dans « Mon bilan ») propose 10 cartes sur ce chapitre.
+Lien direct : `…/#niveau=3e&reviser=thal`.
+
+Avant un contrôle commun ou le brevet, un lien lance directement une révision de plusieurs chapitres, sans changer
+les réglages de l'élève :
+
+- Contrôle commun, du début de l'année à un chapitre : `…/#niveau=4e&revision=commun&jusqua=transl`
+- Contrôle commun, chapitres choisis : `…/#niveau=4e&revision=commun&chapitres=rel1,pyth,stat`
+- Brevet blanc (3e jusqu'à un chapitre, et 3 cartes sur 10 de 5e et 4e) : `…/#niveau=3e&revision=brevet&jusqua=thal`
+- Brevet (toute la 3e, et 3 cartes sur 10 de 5e et 4e) : `…/#niveau=3e&revision=brevet`
 
 ## Organisation des fichiers
 
 | Dossier ou fichier | Contenu |
 |---|---|
 | `index.html` | La page (s'ouvre aussi par double-clic) |
-| `css/style.css` | L'apparence (mode clair et sombre) |
+| `css/style.css` | La base de la présentation |
+| `css/site.css` | La présentation commune avec le site « Ma matière préférée » : polices, couleur de chaque classe |
 | `js/app.js` | Les écrans : accueil, séance, fin de séance, bilan, menu |
 | `js/modes/` | Les façons de jouer : « Je complète », « Quel outil ? » (puis « Je reconstitue » et « J'applique ») |
 | `js/moteur/` | Profils, répétition espacée, affichage des formules |

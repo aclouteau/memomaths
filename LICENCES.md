@@ -16,3 +16,7 @@ modifiées sous la même licence.
 Le texte complet de la licence MIT de KaTeX est dans `js/lib/katex/LICENSE.txt`.
 Seules les polices au format `woff2` sont copiées (lues par tous les navigateurs récents) ;
 les mentions des autres formats ont été retirées de `katex.min.css`.
+
+## Polices
+
+Figtree et STIX Two Text, sous licence SIL Open Font License 1.1 (`polices/`).

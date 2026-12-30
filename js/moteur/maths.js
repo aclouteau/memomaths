@@ -6,6 +6,12 @@
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
 
+  // Espaces insécables du français : devant « : ; ! ? % € » et les guillemets, entre un nombre et son unité
+  function typo(s) {
+    return echapper(String(s).replace(/ (?=[:;!?»%€])/g, "\u00a0").replace(/« /g, "«\u00a0")
+      .replace(/(\d) (?=(?:[kcdm]?m[²³]?|[kcm]?g|[cm]?L|h|min|s|km\/h|m\/s|ans?)(?![\wÀ-ÿ]))/g, "$1\u00a0"));
+  }
+
   function formule(latex) {
     if (!window.katex) return '<span class="latex-brut">' + echapper(latex) + "</span>";
     // throwOnError: false : une formule mal écrite s'affiche en rouge au lieu de casser la page
@@ -18,7 +24,7 @@
     const morceaux = String(s).split(/\$([^$]+)\$/);
     let html = "";
     for (let i = 0; i < morceaux.length; i++) {
-      if (i % 2 === 0) { html += echapper(morceaux[i]); continue; }
+      if (i % 2 === 0) { html += typo(morceaux[i]); continue; }
       const suite = (morceaux[i + 1] || "").match(/^(?: [a-zA-Zµ°€%²³/]{1,5}(?=[\s.,;:!?)]|$))?[.,;:!?)»]*/);
       const f = '<span class="formule" data-latex="' + echapper(morceaux[i]) + '">' + formule(morceaux[i]) + "</span>";
       if (!suite || !suite[0]) { html += f; continue; }
@@ -64,5 +70,5 @@
     });
   }
 
-  Savoirs.maths = { ajuster: ajuster, texte: texte, formule: formule, echapper: echapper };
+  Savoirs.maths = { typo: typo, ajuster: ajuster, texte: texte, formule: formule, echapper: echapper };
 })();

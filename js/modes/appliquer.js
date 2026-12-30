@@ -171,6 +171,16 @@
   // Réponse attendue "3/4", "-3/4" ou "2" (résultat entier) → [numérateur, dénominateur]
   const fractionAttendue = (r) => { const [n, d] = String(r).split("/").map(Number); return [n, d || 1]; };
 
+  // Le bouton ± n'est montré que si une réponse négative a un sens : pas pour une longueur, une aire, une durée, un prix,
+  // une probabilité… Il reste dès que le contexte s'y prête (relatifs, températures, calculs), même si la réponse est positive.
+  const CHAP_POSITIFS = ["tri", "aire", "sol", "ang", "div", "prem", "pyth", "recip", "sembl", "vol", "agr", "thal", "trig", "pv", "proba", "prop"];
+  const CHAP_RELATIFS = ["rel1", "rel2", "rf", "homo", "esp"];
+  function avecSigne(savoir, ex) {
+    const chap = String(savoir.chap).split(":").pop(), [n, d] = fractionAttendue(ex.reponse);
+    if (n * d < 0 || savoir.id === "t-4e-ecart-pyth" || CHAP_RELATIFS.includes(chap)) return true;
+    return !(CHAP_POSITIFS.includes(chap) || (ex.unite && !["°C", "%", "points"].includes(ex.unite)));
+  }
+
   // Saisie d'une fraction : un numérateur et un dénominateur (pavé numérique du téléphone), et le bouton ± pour le signe.
   // Seule la fraction irréductible est acceptée : une fraction égale mais simplifiable reçoit « Simplifie encore » (sans erreur comptée).
   function afficherFraction(carte, zone, fini, ex, entete) {
@@ -179,7 +189,7 @@
       '<form class="reponse-num reponse-fraction" novalidate>' +
       '<div class="champ"><span id="libelle-fraction">Ta réponse (une fraction)</span>' +
       '<span class="saisie saisie-fraction" role="group" aria-labelledby="libelle-fraction">' +
-      '<button type="button" class="signe" aria-label="Changer le signe de la fraction (plus ou moins)">±</button>' +
+      '<button type="button" class="signe"' + (avecSigne(carte, ex) ? "" : " hidden") + ' aria-label="Changer le signe de la fraction (plus ou moins)">±</button>' +
       '<span class="moins-fraction" aria-hidden="true" hidden>−</span>' +
       '<span class="fraction-saisie">' +
       '<input class="numerateur" inputmode="numeric" autocomplete="off" enterkeyhint="next" aria-label="Numérateur" aria-describedby="erreur-num">' +
@@ -282,6 +292,7 @@
     messageFaux: "Pas tout à fait : regarde la correction.",
     lireNombre: lireNombre, // pour les tests
     niveauTechnique: niveauTechnique,
+    avecSigne: avecSigne,
 
     // Deux sortes de cartes : les techniques des chapitres qui ont un référentiel (donnees/<niveau>/techniques.js),
     // et ailleurs les exemples chiffrés des savoirs (en attendant leurs référentiels)
@@ -357,7 +368,7 @@
         '<form class="reponse-num" novalidate>' +
         '<label class="champ"><span>' + m.texte(ex.question) + "</span>" +
         // Le pavé numérique de l'iPhone n'a pas de touche « − » : le bouton ± change le signe
-        '<span class="saisie"><button type="button" class="signe" aria-label="Changer le signe (plus ou moins)">±</button>' +
+        '<span class="saisie"><button type="button" class="signe"' + (avecSigne(savoir, ex) ? "" : " hidden") + ' aria-label="Changer le signe (plus ou moins)">±</button>' +
         '<input inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-describedby="erreur-num">' +
         (ex.unite ? '<span class="unite">' + m.echapper(ex.unite) + "</span>" : "") + "</span></label>" +
         '<p id="erreur-num" class="erreur" role="alert"></p>' +
