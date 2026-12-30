@@ -1115,6 +1115,20 @@ Savoirs.enregistrer({
    "note": "$2x + 3$ se lit « le double de $x$, augmenté de 3 »."
   },
   {
+   "id": "lit-tester",
+   "chap": "lit",
+   "type": "regle",
+   "titre": "Tester une égalité",
+   "question": "Pour tester l'égalité $3x + 2 = 5x$ pour $x = 2$, on ...",
+   "reponse": "calcule chaque membre séparément : $8$ d'un côté, $10$ de l'autre, donc elle est fausse pour $x = 2$",
+   "pieges": [
+    "remplace $x$ par $2$ d'un seul côté : $3 \\times 2 + 2 = 8$, donc elle est vraie pour $x = 2$",
+    "additionne les deux membres : $8 + 10 = 18$, donc elle est vraie pour $x = 2$",
+    "colle les chiffres : $32 + 2 = 34$ et $52$, donc elle est fausse pour $x = 2$"
+   ],
+   "note": "$3 \\times 2 + 2 = 8$ et $5 \\times 2 = 10$. Pour $x = 1$, l'égalité est vraie : on trouve $5$ des deux côtés."
+  },
+  {
    "id": "aire-tri",
    "chap": "aire",
    "type": "formule",
@@ -1185,6 +1199,20 @@ Savoirs.enregistrer({
      "correction": "$r = 5$ puis $\\pi \\times 5^{2} = 25\\pi \\approx 78{,}5$ cm²"
     }
    ]
+  },
+  {
+   "id": "aire-exacte",
+   "chap": "aire",
+   "type": "regle",
+   "titre": "Valeur exacte et valeur approchée",
+   "question": "La valeur exacte de l'aire d'un disque de rayon $4$ cm est ...",
+   "reponse": "$16\\pi$ cm²",
+   "pieges": [
+    "$50{,}3$ cm²",
+    "$50{,}24$ cm²",
+    "$8\\pi$ cm²"
+   ],
+   "note": "$\\mathcal{A} = \\pi \\times 4^{2} = 16\\pi$ cm². Avec la calculatrice, on obtient une valeur approchée : environ $50{,}3$ cm²."
   },
   {
    "id": "perim-cercle",
@@ -1410,7 +1438,7 @@ Savoirs.enregistrer({
     "$\\mathcal{A} = \\dfrac{\\pi \\times r}{2}$",
     "$\\mathcal{A} = \\pi \\times \\dfrac{r}{2}$"
    ],
-   "note": "Avec $r = 4$ cm : $\\dfrac{3{,}14 \\times 16}{2} = 25{,}12\\ \\text{cm}^{2}$."
+   "note": "Avec $r = 4$ cm : $\\dfrac{\\pi \\times 4^{2}}{2} = 8\\pi \\approx 25{,}1\\ \\text{cm}^{2}$."
   },
   {
    "id": "aire-mediane",
@@ -1484,7 +1512,7 @@ Savoirs.enregistrer({
    "id": "div-5-10",
    "chap": "div",
    "type": "regle",
-   "titre": "Divisibilité par 2, 5, 10",
+   "titre": "Divisibilité par 5",
    "question": "Un nombre est divisible par 5 quand ...",
    "reponse": "il se termine par 0 ou 5",
    "pieges": [
@@ -1492,6 +1520,34 @@ Savoirs.enregistrer({
     "la somme de ses chiffres est 5",
     "il est pair"
    ]
+  },
+  {
+   "id": "div-par-2",
+   "chap": "div",
+   "type": "propriete",
+   "titre": "Divisibilité par 2",
+   "question": "Un nombre est divisible par 2 quand ...",
+   "reponse": "son chiffre des unités est 0, 2, 4, 6 ou 8",
+   "pieges": [
+    "la somme de ses chiffres est 2, 4, 6 ou 8",
+    "son premier chiffre est 2, 4, 6 ou 8",
+    "son chiffre des unités est 2 seulement"
+   ],
+   "note": "Exemple : $358$ est divisible par 2, car son chiffre des unités est 8."
+  },
+  {
+   "id": "div-par-10",
+   "chap": "div",
+   "type": "propriete",
+   "titre": "Divisibilité par 10",
+   "question": "Un nombre est divisible par 10 quand ...",
+   "reponse": "son chiffre des unités est 0",
+   "pieges": [
+    "son chiffre des unités est 0 ou 5",
+    "la somme de ses chiffres est 10",
+    "il contient au moins un 0"
+   ],
+   "note": "Exemple : $470$ est divisible par 10, mais $407$ ne l'est pas."
   },
   {
    "id": "div-crit-9",
@@ -1548,6 +1604,20 @@ Savoirs.enregistrer({
     "lui-même seulement"
    ],
    "note": "Exemple : les diviseurs de 7 sont 1 et 7 ; ceux de 12 sont 1, 2, 3, 4, 6 et 12."
+  },
+  {
+   "id": "div-tous",
+   "chap": "div",
+   "type": "regle",
+   "titre": "Trouver tous les diviseurs",
+   "question": "Pour trouver tous les diviseurs de 45, on écrit ...",
+   "reponse": "les produits égaux à 45 dans l'ordre : $1 \\times 45$, $3 \\times 15$, $5 \\times 9$",
+   "pieges": [
+    "les sommes égales à 45 dans l'ordre : $1 + 44$, $2 + 43$, $3 + 42$",
+    "les premiers multiples de 45 dans l'ordre : $45$, $90$, $135$",
+    "les restes des divisions de 45 dans l'ordre : par $2$, par $3$, par $5$"
+   ],
+   "note": "On s'arrête quand on arrive à un nombre déjà écrit. Les diviseurs de 45 sont 1, 3, 5, 9, 15 et 45."
   },
   {
    "id": "div-quotient",
@@ -2603,7 +2673,7 @@ Savoirs.enregistrer({
   },
   {
    "id": "lit-contre",
-   "chap": "equ",
+   "chap": "lit",
    "type": "regle",
    "titre": "Contre-exemple",
    "question": "Pour montrer qu'une égalité est fausse, il suffit de ...",

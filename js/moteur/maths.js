@@ -20,12 +20,49 @@
     for (let i = 0; i < morceaux.length; i++) {
       if (i % 2 === 0) { html += echapper(morceaux[i]); continue; }
       const suite = (morceaux[i + 1] || "").match(/^(?: [a-zA-Zµ°€%²³/]{1,5}(?=[\s.,;:!?)]|$))?[.,;:!?)»]*/);
-      if (!suite || !suite[0]) { html += formule(morceaux[i]); continue; }
-      html += '<span class="insecable">' + formule(morceaux[i]) + echapper(suite[0]) + "</span>";
+      const f = '<span class="formule" data-latex="' + echapper(morceaux[i]) + '">' + formule(morceaux[i]) + "</span>";
+      if (!suite || !suite[0]) { html += f; continue; }
+      html += '<span class="insecable">' + f + echapper(suite[0]) + "</span>";
       morceaux[i + 1] = morceaux[i + 1].slice(suite[0].length);
     }
     return html;
   }
 
-  Savoirs.maths = { texte: texte, formule: formule, echapper: echapper };
+  // Coupe un calcul à chaque « = » ou « ≈ » (hors accolades et parenthèses) : ["A = b", "= c", "= d"]
+  function etapes(latex) {
+    const parts = [];
+    let prof = 0, debut = 0, relations = 0;
+    for (let i = 0; i < latex.length; i++) {
+      const c = latex[i];
+      if (c === "\\" && latex.startsWith("\\approx", i) && prof === 0) { if (relations++) { parts.push(latex.slice(debut, i)); debut = i; } i += 6; continue; }
+      if (c === "\\") { i++; continue; }
+      if ("{([".includes(c)) prof++;
+      else if ("})]".includes(c)) prof--;
+      else if (c === "=" && prof === 0 && relations++) { parts.push(latex.slice(debut, i)); debut = i; }
+    }
+    parts.push(latex.slice(debut));
+    return parts.map((p) => p.trim()).filter(Boolean);
+  }
+
+  // Un calcul plus large que son cadre (téléphone) est écrit avec une étape par ligne, au lieu de déborder.
+  // À appeler quand le bloc est affiché (il faut pouvoir mesurer sa largeur).
+  // reduire : réduit la taille du calcul au lieu de le couper (propositions d'un QCM, tableaux)
+  function ajuster(bloc, reduire) {
+    const style = getComputedStyle(bloc), place = bloc.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (place <= 0) return;
+    bloc.querySelectorAll(".formule").forEach((f) => {
+      const entier = f.closest(".insecable") || f;
+      if (entier.getBoundingClientRect().width <= place + 1) return;
+      // Un tableau ne se coupe pas : on le rétrécit pour qu'il tienne
+      if (reduire || f.dataset.latex.includes("\\begin{")) { entier.style.fontSize = Math.max(0.55, (place - 2) / entier.getBoundingClientRect().width) + "em"; return; }
+      const lignes = etapes(f.dataset.latex);
+      const suite = entier === f ? "" : entier.textContent.slice(f.textContent.length); // ponctuation ou unité collée
+      if (suite) { f.nextSibling.remove(); }
+      entier.classList.remove("insecable");
+      f.classList.add("en-etapes");
+      f.innerHTML = lignes.map((l, i) => '<span class="etape' + (i ? " suite" : "") + '">' + formule(l) + (i === lignes.length - 1 ? echapper(suite) : "") + "</span>").join("");
+    });
+  }
+
+  Savoirs.maths = { ajuster: ajuster, texte: texte, formule: formule, echapper: echapper };
 })();

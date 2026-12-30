@@ -106,18 +106,20 @@
   // ---------- Produit ----------
   function calcul(niveau) {
     if (niveau === 1) {
-      const x = facile(1) ? 1 : ent(2, 4), y = ent(2, 4), m = ent(1, 6), n = ent(1, 6), r = nombre(x * y, m + n);
+      // Résultat court à taper : 10^5 au plus
+      const x = facile(1) ? 1 : ent(2, 4), y = ent(2, 4), m = ent(1, 4), n = ent(1, 5 - m), r = nombre(x * y, m + n);
       return { enonce: "Calculer $(" + x + " \\times 10^{" + m + "}) \\times (" + y + " \\times 10^{" + n + "})$. Donner le résultat en écriture décimale.", reponse: r.val,
         correction: "$" + x + " \\times " + y + " = " + x * y + "$ et $10^{" + m + "} \\times 10^{" + n + "} = 10^{" + (m + n) + "}$ donc le produit vaut $" + x * y + " \\times 10^{" + (m + n) + "} = " + r.tex + "$." };
     }
     if (niveau === 2) {
       const simple = facile(2), x = ent(2, 9), y = ent(2, 9);
-      let m, n; do { m = simple ? ent(1, 5) : ent(-5, 5); n = simple ? ent(1, 5) : ent(-5, 5); } while (m + n < -7 || m + n > 7 || (!simple && m >= 0 && n >= 0));
+      let m, n; do { m = simple ? ent(1, 5) : ent(-5, 5); n = simple ? ent(1, 5) : ent(-5, 5); } while (m + n < -4 || m + n > 5 || (!simple && m >= 0 && n >= 0));
       const r = nombre(x * y, m + n);
       return { enonce: "Calculer $(" + x + " \\times 10^{" + m + "}) \\times (" + y + " \\times 10^{" + n + "})$. Donner le résultat en écriture décimale.", reponse: r.val,
         correction: "$" + x + " \\times " + y + " = " + x * y + "$ et $10^{" + m + "} \\times 10^{" + n + "} = 10^{" + (m + n) + "}$ donc le produit vaut $" + x * y + " \\times 10^{" + (m + n) + "} = " + r.tex + "$." };
     }
-    const x = mant1(), y = ent(2, 9), m = ent(-4, 4), n = ent(-4, 4), p = x * y, r = nombre(p, m + n - 1);
+    let m, n; do { m = ent(-6, 6); n = ent(-6, 6); } while (m + n < -4 || m + n > 5); // résultat court à taper
+    const x = mant1(), y = ent(2, 9), p = x * y, r = nombre(p, m + n - 1);
     return { enonce: "Calculer $(" + aTex(x, 1) + " \\times 10^{" + m + "}) \\times (" + y + " \\times 10^{" + n + "})$. Donner le résultat en écriture décimale.", reponse: r.val,
       correction: "$" + aTex(x, 1) + " \\times " + y + " = " + aTex(p, 1) + "$ et $10^{" + m + "} \\times 10^{" + n + "} = 10^{" + (m + n) + "}$ donc le produit vaut $" + aTex(p, 1) + " \\times 10^{" + (m + n) + "} = " + r.tex + "$." };
   }

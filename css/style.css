@@ -77,6 +77,11 @@ h1, h2 { line-height: 1.2; }
 
 /* Texte lu seulement par les lecteurs d'écran */
 .insecable { white-space: nowrap; }
+/* Calcul trop large pour l'écran : une étape par ligne (js/moteur/maths.js, ajuster) ; une étape encore trop longue passe à la ligne */
+.en-etapes { white-space: normal; }
+.en-etapes .etape { display: block; line-height: 1.9; }
+.en-etapes .etape.suite { padding-left: 1.2em; }
+.en-etapes .katex .katex-html { white-space: normal; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- Barre du haut ---------- */
@@ -269,7 +274,7 @@ h1, h2 { line-height: 1.2; }
   display: inline-block; margin-left: .3rem; padding: .05rem .5rem; border-radius: 999px;
   background: var(--surface-2); color: var(--texte-doux); font-size: .75rem; font-weight: 700; vertical-align: middle;
 }
-.choix-signe { grid-template-columns: 1fr 1fr; }
+.propositions.choix-signe { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); } /* côte à côte si la place suffit, sinon l'un sous l'autre */
 .choix-signe .proposition { justify-content: center; font-weight: 700; font-size: 1.1rem; min-height: 64px; }
 .reponse-num + .correction, .choix-signe + .correction { display: block; text-align: left; font-size: 1rem; line-height: 1.8; }
 .titre-savoir.masque { color: var(--texte-doux); font-weight: 600; font-style: italic; }
@@ -277,7 +282,7 @@ h1, h2 { line-height: 1.2; }
 .question.longue { font-size: 1.12rem; text-align: left; font-weight: 500; }
 .propositions.longues .proposition { font-size: .95rem; min-height: 54px; line-height: 1.35; }
 
-.propositions { display: grid; gap: .65rem; }
+.propositions { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
 .proposition {
   position: relative; display: flex; align-items: center; gap: .8rem;
   width: 100%; min-height: 62px; padding: .6rem .9rem;
@@ -285,7 +290,7 @@ h1, h2 { line-height: 1.2; }
   text-align: left; font-size: 1.05rem;
   transition: border-color .2s, background .2s, opacity .3s, transform .12s;
 }
-.proposition .contenu { flex: 1; overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
+.proposition .contenu { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; padding: .2rem 0; }
 .proposition:not(:disabled):hover { border-color: var(--accent); }
 .proposition:not(:disabled):active { transform: scale(.985); }
 .marque {
@@ -317,7 +322,7 @@ h1, h2 { line-height: 1.2; }
   border: 2px dashed var(--bord); border-radius: 16px; background: var(--surface-2);
   font-size: 1.3rem; overflow-x: auto;
 }
-.reconstitution .katex-html, .correction .katex-html { white-space: nowrap; }
+.reconstitution .katex-html, .correction :not(.etape) > .katex .katex-html { white-space: nowrap; }
 .reconstitution.serree { font-size: 1.05rem; }
 .reconstitution.tres-serree { font-size: .85rem; }
 .reconstitution .vide { font-size: .9rem; color: var(--texte-doux); }

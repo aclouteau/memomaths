@@ -7,7 +7,7 @@
   const ent = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const choix = (liste) => liste[Math.floor(Math.random() * liste.length)];
   const arr = (x, d) => Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
-  const net = (x) => arr(x, 10); // efface les erreurs d'arrondi des calculs (0,1 + 0,2…)
+  const net = (x) => Number(arr(x, 10).toPrecision(14)); // efface les erreurs d'arrondi des calculs (0,1 + 0,2 ; 8,03 × 1 000 000…)
 
   // Nombre écrit en LaTeX : virgule décimale {,} et espace fine pour les milliers
   function L(x) {

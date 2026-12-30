@@ -1428,25 +1428,14 @@ Savoirs.enregistrer({
    "chap": "recip",
    "type": "regle",
    "titre": "Rédiger avec la réciproque",
-   "question": "Dans la rédaction, on écrit ... avant de conclure.",
-   "reponse": "« D'une part … D'autre part … On constate que … »",
+   "question": "Pour savoir si un triangle est rectangle, on calcule d'abord ...",
+   "reponse": "séparément le carré du plus grand côté et la somme des carrés des deux autres côtés",
    "pieges": [
-    "« On sait que ABC est rectangle … D'après Pythagore … »",
-    "« On mesure les trois côtés … On constate que … »",
-    "« Le triangle semble rectangle … Donc … »"
+    "la longueur du troisième côté avec le théorème de Pythagore, comme dans un triangle rectangle",
+    "la somme des trois côtés du triangle, puis le carré du nombre que l'on a obtenu",
+    "le carré de la somme des deux petits côtés, puis le carré du plus grand côté"
    ],
-   "note": "On ne peut pas écrire $BC^{2} = AB^{2} + AC^{2}$ avant de savoir que c'est vrai : on calcule les deux membres séparément.",
-   "morceaux": [
-    "\\text{D'une part}",
-    "\\text{D'autre part}",
-    "\\text{On constate que}",
-    "\\text{D'après la réciproque}",
-    "\\text{Donc}"
-   ],
-   "intrus": [
-    "\\text{On mesure}",
-    "\\text{On sait que}"
-   ]
+   "note": "On sépare les deux calculs par une barre. Ensuite on compare et on conclut : « Donc $BC^{2} = AB^{2} + AC^{2}$. D'après la réciproque du théorème de Pythagore, le triangle est rectangle en A. »"
   },
   {
    "id": "recip-choix",
@@ -1605,6 +1594,20 @@ Savoirs.enregistrer({
    ]
   },
   {
+   "id": "pourcent-calculer",
+   "chap": "prop",
+   "type": "regle",
+   "titre": "Calculer un pourcentage",
+   "question": "Dans une classe de 24 élèves, 18 mangent à la cantine. Le pourcentage est ...",
+   "reponse": "$\\dfrac{18}{24} \\times 100 = 75$, soit $75\\,\\%$",
+   "pieges": [
+    "$\\dfrac{24}{18} \\times 100 \\approx 133$, soit $133\\,\\%$",
+    "$24 - 18 = 6$, soit $6\\,\\%$",
+    "$\\dfrac{18}{100} \\times 24 = 4{,}32$, soit $4{,}32\\,\\%$"
+   ],
+   "note": "On divise la partie par le total, puis on multiplie par 100."
+  },
+  {
    "id": "echelle",
    "chap": "prop",
    "type": "regle",
@@ -1715,6 +1718,20 @@ Savoirs.enregistrer({
     "toujours $90^{\\circ}$"
    ],
    "note": "Le triangle $OMM'$ est isocèle en $O$."
+  },
+  {
+   "id": "rot-tour",
+   "chap": "rot",
+   "type": "regle",
+   "titre": "Sommets régulièrement espacés",
+   "question": "Dans un octogone régulier (8 sommets), l'angle de la rotation pour passer d'un sommet au suivant est ...",
+   "reponse": "$45^{\\circ}$, car $360 \\div 8 = 45$",
+   "pieges": [
+    "$8^{\\circ}$, car il y a $8$ sommets",
+    "$22{,}5^{\\circ}$, car $180 \\div 8 = 22{,}5$",
+    "$80^{\\circ}$, car $8 \\times 10 = 80$"
+   ],
+   "note": "On partage le tour complet, $360^{\\circ}$, en 8 angles égaux. La rotation a pour centre le centre de l'octogone."
   },
   {
    "id": "rot-centre",
@@ -2830,7 +2847,7 @@ Savoirs.enregistrer({
   },
   {
    "id": "vitesse",
-   "chap": "gc",
+   "chap": "prop",
    "type": "formule",
    "titre": "Vitesse moyenne",
    "question": "Vitesse moyenne $v$ pour une distance $d$ parcourue en un temps $t$ ?",
@@ -2861,7 +2878,7 @@ Savoirs.enregistrer({
   },
   {
    "id": "distance",
-   "chap": "gc",
+   "chap": "prop",
    "type": "formule",
    "titre": "Distance parcourue",
    "question": "Distance parcourue à la vitesse $v$ pendant le temps $t$ ?",
@@ -2894,7 +2911,7 @@ Savoirs.enregistrer({
   },
   {
    "id": "temps",
-   "chap": "gc",
+   "chap": "prop",
    "type": "formule",
    "titre": "Durée d'un trajet",
    "question": "Durée d'un trajet de distance $d$ à la vitesse $v$ ?",
@@ -3472,7 +3489,7 @@ Savoirs.enregistrer({
   },
   {
    "id": "o16",
-   "chap": "gc",
+   "chap": "prop",
    "enonce": "Un cycliste parcourt 45 km en 3 h. Quelle est sa vitesse moyenne ?",
    "bon": "vitesse",
    "explication": "$v = \\dfrac{d}{t}$.",
@@ -3484,7 +3501,7 @@ Savoirs.enregistrer({
   },
   {
    "id": "o17",
-   "chap": "gc",
+   "chap": "prop",
    "enonce": "Un train roule à 120 km/h pendant 2 h 30 min. Quelle distance parcourt-il ?",
    "bon": "distance",
    "explication": "$d = v \\times t$ avec $t = 2{,}5$ h.",
@@ -3496,7 +3513,7 @@ Savoirs.enregistrer({
   },
   {
    "id": "o18",
-   "chap": "gc",
+   "chap": "prop",
    "enonce": "Il y a 180 km à parcourir à 90 km/h. Combien de temps dure le trajet ?",
    "bon": "temps",
    "explication": "$t = \\dfrac{d}{v}$.",

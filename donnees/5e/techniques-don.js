@@ -20,7 +20,7 @@
       }
     }
     for (;;) {
-      const N = niveau === 1 ? (facile(1) ? 10 : choix([10, 20, 25, 50, 100])) : (facile(2) ? 100 : choix([20, 25, 40, 50, 200])), n = ent(1, N - 1), f = net(n / N);
+      const N = niveau === 1 ? (facile(1) ? 10 : choix([10, 20, 25, 50, 100])) : (facile(2) ? 100 : choix([20, 25, 40, 50, 200])), n = ent(2, N - 1), f = net(n / N); // au moins 2 : « 2 élèves »
       if (niveau === 2 && decimales(f * 100) > 1) continue;
       if (niveau === 1) {
         const c = choix(CONTEXTES);

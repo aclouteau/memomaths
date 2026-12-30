@@ -2603,6 +2603,48 @@ Savoirs.enregistrer({
    "note": "La droite $(OM)$ passe par $M'$ : une homothétie « agrandit » le long des droites issues du centre."
   },
   {
+   "id": "homo-neg-place",
+   "chap": "homo",
+   "type": "propriete",
+   "titre": "Rapport négatif : où est l'image ?",
+   "question": "Par une homothétie de centre $O$ et de rapport négatif, l'image $M'$ de $M$ est ...",
+   "reponse": "de l'autre côté de $O$, sur la droite $(OM)$",
+   "pieges": [
+    "du même côté de $O$ que $M$, sur $[OM)$",
+    "sur la perpendiculaire à $(OM)$ passant par $O$",
+    "toujours plus près de $O$ que le point $M$"
+   ],
+   "note": "Si le rapport est positif, $M'$ est du même côté de $O$ que $M$."
+  },
+  {
+   "id": "homo-neg-mult",
+   "chap": "homo",
+   "type": "propriete",
+   "titre": "Rapport négatif : longueurs et aires",
+   "question": "Une homothétie de rapport $-3$ multiplie ...",
+   "reponse": "les longueurs par $3$ et les aires par $9$",
+   "pieges": [
+    "les longueurs par $-3$ et les aires par $-9$",
+    "les longueurs par $3$ et les aires par $3$",
+    "les longueurs par $-3$ et les aires par $9$"
+   ],
+   "note": "Une longueur n'est jamais négative : on prend la distance à zéro du rapport. Pour les aires : $(-3)^{2} = 9$."
+  },
+  {
+   "id": "homo-rapport",
+   "chap": "homo",
+   "type": "regle",
+   "titre": "Retrouver le rapport",
+   "question": "$A'$ est l'image de $A$ par une homothétie de centre $O$, avec $OA = 2$ cm, $OA' = 5$ cm et $O$ entre $A$ et $A'$. Le rapport est ...",
+   "reponse": "$-2{,}5$",
+   "pieges": [
+    "$2{,}5$",
+    "$-0{,}4$",
+    "$-3$"
+   ],
+   "note": "$\\dfrac{OA'}{OA} = \\dfrac{5}{2} = 2{,}5$. $A'$ est de l'autre côté de $O$, donc le rapport est négatif."
+  },
+  {
    "id": "fg-image",
    "chap": "fgen",
    "type": "definition",
@@ -2835,6 +2877,34 @@ Savoirs.enregistrer({
    "note": "Les nombres opposés ont la même image par $x \\mapsto x^{2}$."
   },
   {
+   "id": "fg-aucun",
+   "chap": "fgen",
+   "type": "propriete",
+   "titre": "Aucun antécédent",
+   "question": "Pour $f(x) = x^{2}$, le nombre $-4$ a ...",
+   "reponse": "aucun antécédent, car un carré n'est jamais négatif",
+   "pieges": [
+    "un seul antécédent : $-2$, car $2 \\times 2 = 4$",
+    "deux antécédents : $2$ et $-2$, comme le nombre 4",
+    "un seul antécédent : $16$, car $(-4)^{2} = 16$"
+   ],
+   "note": "$16$ est l'image de $-4$, pas son antécédent. Un nombre peut avoir plusieurs antécédents, un seul ou aucun."
+  },
+  {
+   "id": "fg-point",
+   "chap": "fgen",
+   "type": "definition",
+   "titre": "Point sur la courbe",
+   "question": "Un point est sur la courbe de la fonction $f$ si ...",
+   "reponse": "son ordonnée est l'image de son abscisse",
+   "pieges": [
+    "son abscisse est l'image de son ordonnée",
+    "son abscisse et son ordonnée sont égales",
+    "ses deux coordonnées sont positives"
+   ],
+   "note": "Exemple avec $f(x) = x^{2} - 3$ : $f(2) = 1$, donc le point $(2\\,;\\,1)$ est sur la courbe."
+  },
+  {
    "id": "fg-fonction",
    "chap": "fgen",
    "type": "definition",
@@ -3063,11 +3133,25 @@ Savoirs.enregistrer({
    "question": "Si deux triangles sont semblables, alors ...",
    "reponse": "leurs côtés homologues sont proportionnels",
    "pieges": [
-    "égales deux à deux, comme les angles de ces deux triangles",
-    "toujours dans un rapport égal à 2, quels que soient les triangles",
-    "proportionnelles aux angles homologues, mesurés en degrés par exemple"
+    "leurs côtés homologues sont égaux deux à deux",
+    "leurs côtés homologues sont toujours parallèles",
+    "leurs côtés homologues sont proportionnels aux angles"
    ],
    "note": "Les côtés homologues sont ceux qui sont opposés aux angles égaux : on range les côtés par ordre de grandeur."
+  },
+  {
+   "id": "sembl-recip-cotes",
+   "chap": "thal",
+   "type": "propriete",
+   "titre": "Reconnaître avec les trois côtés",
+   "question": "Si les longueurs des côtés de deux triangles sont proportionnelles, alors ces triangles sont ...",
+   "reponse": "semblables",
+   "pieges": [
+    "rectangles",
+    "de même aire",
+    "isocèles"
+   ],
+   "note": "Exemple : 4 ; 5 ; 6 et 6 ; 7,5 ; 9. On range les côtés dans l'ordre : $\\dfrac{6}{4} = \\dfrac{7{,}5}{5} = \\dfrac{9}{6} = 1{,}5$."
   },
   {
    "id": "sembl-k",

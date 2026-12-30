@@ -72,6 +72,37 @@
     }
   }
 
+  // ---------- Vitesse, distance, durée (leçon de décembre 2026) : durées en heures seulement ----------
+  // Les durées en minutes et les vitesses en m/s restent dans « Grandeurs composées » (techniques-gc.js).
+  const MOBILES = [
+    { nom: "Un marcheur", il: "il", max: 4, v: [3, 4, 5, 6] }, { nom: "Un coureur", il: "il", max: 2.5, v: [8, 10, 12, 14] }, { nom: "Un cycliste", il: "il", max: 5, v: [15, 18, 20, 25] },
+    { nom: "Une voiture", il: "elle", max: 8, v: [50, 60, 80, 90, 110] }, { nom: "Un train", il: "il", max: 8, v: [100, 120, 140, 160, 200] }
+  ];
+  function exVitesse(quoi, t) {
+    const m = choix(MOBILES.filter((x) => t <= x.max)), v = choix(m.v), d = net(v * t), h = T(t) + " h";
+    if (quoi === "d") return { enonce: m.nom + " avance à " + v + " km/h pendant " + h + ". Quelle distance parcourt-" + m.il + " ?", reponse: d, unite: "km",
+      correction: "$d = v \\times t = " + v + " \\times " + L(t) + " = " + L(d) + "$ km." };
+    if (quoi === "v") return { enonce: m.nom + " parcourt " + T(d) + " km en " + h + ", à vitesse constante. Quelle est sa vitesse ?", reponse: v, unite: "km/h",
+      correction: "$v = \\dfrac{d}{t} = \\dfrac{" + L(d) + "}{" + L(t) + "} = " + v + "$ km/h." };
+    return { enonce: m.nom + " avance à " + v + " km/h. Combien d'heures met-" + m.il + " pour parcourir " + T(d) + " km ?", reponse: t, unite: "h",
+      correction: "$t = \\dfrac{d}{v} = \\dfrac{" + L(d) + "}{" + v + "} = " + L(t) + "$ h." };
+  }
+
+  // ---------- Quel pourcentage ? La partie est toujours plus petite que le total ----------
+  const GROUPES = [
+    (n, p) => "Dans un collège, " + p + " élèves sur " + n + " viennent en bus. Quel pourcentage des élèves vient en bus ?",
+    (n, p) => "Une boîte contient " + n + " billes, dont " + p + " rouges. Quel est le pourcentage de billes rouges ?",
+    (n, p) => "Sur " + n + " spectateurs, " + p + " sont des enfants. Quel est le pourcentage d'enfants ?"
+  ];
+  function exPourcentage(totaux, taux) {
+    for (;;) {
+      const n = choix(totaux), t = choix(taux), p = net((n * t) / 100);
+      if (!Number.isInteger(p) || p < 2) continue;
+      return { enonce: choix(GROUPES)(n, p), reponse: t, unite: "%",
+        correction: "On divise la partie par le total, puis on multiplie par 100 : $\\dfrac{" + p + "}{" + n + "} \\times 100 = " + L(t) + "$, soit $" + pourcent(t) + "$." };
+    }
+  }
+
   const prop = [
     {
       id: "coef-prop", chap: "prop", titre: "Coefficient de proportionnalité", format: "nombre",
@@ -175,6 +206,22 @@
     {
       id: "prop-oui-non", chap: "prop", titre: "Reconnaître une situation de proportionnalité", format: "choix", options: ["proportionnel", "non proportionnel"],
       niveaux: { 1: () => exProportionnel(1), 2: () => exProportionnel(2), 3: () => exProportionnel(3) }
+    },
+    {
+      id: "prop-vitesse", chap: "prop", titre: "Vitesse, distance, durée", format: "nombre", calculatrice: [3],
+      niveaux: {
+        1: () => exVitesse(choix(["d", "v"]), facile(1) ? 2 : ent(2, 6)),
+        2: () => exVitesse(choix(["d", "v", "t"]), facile(2) ? 2 : ent(2, 8)),
+        3: () => exVitesse(choix(["d", "v", "t"]), choix([0.5, 1.5, 2.5, 3.5]))
+      }
+    },
+    {
+      id: "prop-quel-pourcentage", chap: "prop", titre: "Calculer un pourcentage", format: "nombre", calculatrice: [2, 3],
+      niveaux: {
+        1: () => exPourcentage([20, 40, 50, 60, 80, 200], facile(1) ? [50] : [10, 20, 25, 30, 40, 75]),
+        2: () => exPourcentage([20, 24, 25, 28, 32, 40, 60, 80, 120], [15, 25, 35, 45, 60, 65, 75, 80]),
+        3: () => exPourcentage([40, 75, 125, 150, 240, 250, 360, 400], [2.5, 4, 7.5, 12.5, 18, 22.5, 36, 37.5, 62.5, 84])
+      }
     }
   ];
 

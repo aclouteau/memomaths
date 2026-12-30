@@ -36,7 +36,7 @@
       id: "puis-cube", chap: "puis", titre: "Cube d'un nombre", format: "nombre",
       niveaux: {
         1: () => { const a = facile(1) ? choix([0, 1, 10]) : choix([2, 3, 4, 5, 10]); return { enonce: choix(["Écrire $" + a + "^{3}$ sans exposant.", "Calculer $" + a + "^{3}$."]), reponse: a * a * a, correction: cubeTexte(a) }; },
-        2: () => { const a = facile(2) ? choix([10, 20, 30]) : choix([6, 7, 8, 9]); return { enonce: "Donner la valeur de $" + a + "^{3}$.", reponse: a * a * a, correction: cubeTexte(a) }; },
+        2: () => { const a = facile(2) ? choix([10, 20, 30]) : choix([6, 7, 8, 9]); return { enonce: choix(["Donner la valeur de $" + a + "^{3}$.", "Calculer $" + a + " \\times " + a + " \\times " + a + "$.", "Quel est le cube de $" + a + "$ ?"]), reponse: a * a * a, correction: cubeTexte(a) }; },
         3: () => { const a = Math.random() < 0.6 ? choix([11, 12, 13, 14, 15, 20, 25]) : ent(1, 5) / 10; return { enonce: "Calculer $" + L(a) + "^{3}$.", reponse: net(a * a * a), correction: cubeTexte(a) }; }
       }
     },

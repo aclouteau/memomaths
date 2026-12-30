@@ -315,7 +315,15 @@
           return { enonce: s.debut(a, b) + " Donner le prix pour $x$ " + s.x + ", en fonction de $x$.", reponse: polyTexte([a, b]), correction: "Le prix est la somme des frais fixes et du prix à l'unité multiplié par $x$ : $" + b + " + " + a + " \\times x = " + polyLatex([a, b]) + "$." };
         },
         2: () => {
-          const r = facile(2) ? 50 : choix([10, 15, 20, 25, 30, 40]), k = net(1 - r / 100);
+          const r = facile(2) ? 50 : choix([5, 10, 15, 20, 25, 30, 35, 40, 60, 70]), k = net(1 - r / 100), cas = facile(2) ? 1 : ent(1, 3);
+          if (cas === 2) {
+            const h = net(1 + r / 100), quoi = choix(["Un abonnement coûte", "Un billet coûte", "Un loyer coûte"]);
+            return { enonce: quoi + " $x$ euros. Son prix augmente de " + r + " %. Donner le nouveau prix, en fonction de $x$.", reponse: polyTexte([h, 0]), correction: "Une hausse de " + r + " % multiplie le prix par $1 + \\dfrac{" + r + "}{100} = " + L(h) + "$. Le nouveau prix est $" + L(h) + "x$." };
+          }
+          if (cas === 3) {
+            const n = ent(2, 9), b = ent(2, 20);
+            return { enonce: "Une entrée coûte $x$ euros. On achète " + n + " entrées avec un bon de réduction de " + b + " € sur le total. Donner le prix à payer, en fonction de $x$.", reponse: polyTexte([n, -b]), correction: "Les " + n + " entrées coûtent $" + n + "x$ euros. On enlève " + b + " € : le prix à payer est $" + polyLatex([n, -b]) + "$." };
+          }
           return { enonce: "Un article coûte $x$ euros. Il est soldé avec une remise de " + r + " %. Donner le nouveau prix, en fonction de $x$.", reponse: polyTexte([k, 0]), correction: "Une remise de " + r + " % multiplie le prix par $1 - \\dfrac{" + r + "}{100} = " + L(k) + "$. Le nouveau prix est $" + L(k) + "x$." };
         },
         3: () => {

@@ -8,6 +8,7 @@
 
   const NB_CARTES = 10;
   const MIN_CARTES = 6;        // en dessous, un mode est grisé à l'accueil
+  const PART_CHAPITRE = 0.4;    // part d'une séance consacrée au chapitre en cours (s'il a assez de cartes)
   const POIDS_REVISION = 0.3;  // chance d'être tiré d'un savoir des années précédentes, par rapport à un savoir de l'année
   const ANNEES = ["6e", "5e", "4e", "3e"];
   const COMPETENCES = ["completer", "reconstituer", "appliquer", "outil", "rappel"];
@@ -465,13 +466,18 @@
       // comptent moins, pour que l'année en cours reste la plus présente
       // « J'apprends » : la répétition espacée suit la forme de carte de chaque savoir
       const competence = mode.competenceDe ? (s) => mode.competenceDe(s, progression) : mode.competence;
-      cartes = progression.choisir(competence, possibles, NB_CARTES, (s) => {
+      const poids = (s) => {
         const c = chapitre(s.chap);
         // Les techniques (exercices générés) comptent double par rapport aux exemples fixes des savoirs
         const technique = s.type === "technique" ? 2 : 1;
         if (c.revision) return POIDS_REVISION * technique;
         return (!anterieur(c) && c.ordre >= recent - 1 ? 1.5 : 1) * technique;
-      });
+      };
+      // D'abord les cartes du chapitre en cours, puis les autres chapitres ; on mélange le tout
+      const enCours = possibles.filter((s) => s.chap === chapitreChoisi().id), autres = possibles.filter((s) => s.chap !== chapitreChoisi().id);
+      const nbEnCours = Math.max(Math.round(NB_CARTES * PART_CHAPITRE), NB_CARTES - autres.length);
+      const duChapitre = progression.choisir(competence, enCours, Math.min(nbEnCours, enCours.length), poids);
+      cartes = Savoirs.melanger(duChapitre.concat(progression.choisir(competence, autres, NB_CARTES - duChapitre.length, poids)));
     }
     if (!cartes.length) { accueil(); return; }
     seance = { mode: mode, cartes: cartes, modes: modes || null, i: 0, resultats: [], rattrapage: rattrapage };
@@ -523,6 +529,7 @@
         (savoir.figure && savoir.figure.moment === "apres" ? Savoirs.figures.bloc(savoir.figure) : "") +
         '<button id="suivant" class="bouton-principal">' + (derniere ? "Voir le bilan" : "Suivant") + "</button>";
       pied.hidden = false;
+      ecran.querySelectorAll(".correction, .note").forEach((b) => { if (!b.hidden) m.ajuster(b); });
       const suivant = pied.querySelector("#suivant");
       suivant.addEventListener("click", () => {
         if (derniere) finSeance();
@@ -531,6 +538,8 @@
       suivant.focus({ preventScroll: true });
       pied.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     }, contexte);
+    ecran.querySelectorAll(".question").forEach((b) => m.ajuster(b));
+    ecran.querySelectorAll(".proposition .contenu").forEach((b) => m.ajuster(b, true));
   }
 
   // ---------- Fin de séance ----------

@@ -136,11 +136,21 @@
   }
 
   // ---------- Puissances de 10 : l'exposant ----------
+  const NOMS = [["Mille", 3], ["Un million", 6], ["Un milliard", 9], ["Dix mille", 4], ["Cent mille", 5], ["Dix millions", 7], ["Cent millions", 8]];
   function dix1(niveau) {
+    if (!facile(niveau) && Math.random() < 0.45) {
+      const [nom, k] = choix(NOMS);
+      return { enonce: nom + " s'écrit sous la forme $10^{k}$. Donner $k$.", reponse: k, correction: nom + " s'écrit $" + grand(k) + "$, avec $" + k + "$ zéros : $" + grand(k) + " = 10^{" + k + "}$, donc $k = " + k + "$." };
+    }
     const n = facile(niveau) ? 1 : ent(2, 9);
     return { enonce: "Écrire $" + grand(n) + "$ sous la forme $10^{k}$. Donner $k$.", reponse: n, correction: "$" + grand(n) + "$ s'écrit avec un $1$ suivi de $" + n + "$ zéro" + (n > 1 ? "s" : "") + " : $" + grand(n) + " = 10^{" + n + "}$, donc $k = " + n + "$." };
   }
+  const PETITS = [["Un dixième", 1], ["Un centième", 2], ["Un millième", 3], ["Un millionième", 6]];
   function dix2(niveau) {
+    if (!facile(niveau) && Math.random() < 0.55) {
+      const mot = Math.random() < 0.4, [nom, k] = mot ? choix(PETITS) : ["", ent(1, 9)];
+      return { enonce: (mot ? nom + " s'écrit" : "$\\dfrac{1}{" + grand(k) + "}$ s'écrit") + " sous la forme $10^{k}$. Donner $k$.", reponse: -k, correction: (mot ? nom + ", c'est " : "") + "$\\dfrac{1}{" + grand(k) + "} = \\dfrac{1}{10^{" + k + "}} = 10^{-" + k + "}$, donc $k = -" + k + "$." };
+    }
     const n = facile(niveau) ? 1 : ent(1, 8);
     return { enonce: "Écrire $" + petit(n) + "$ sous la forme $10^{k}$. Donner $k$.", reponse: -n, correction: "$" + petit(n) + " = \\dfrac{1}{" + grand(n) + "} = \\dfrac{1}{10^{" + n + "}} = 10^{-" + n + "}$, donc $k = -" + n + "$." };
   }
